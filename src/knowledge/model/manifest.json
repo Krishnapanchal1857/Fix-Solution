@@ -1,0 +1,10 @@
+{
+  "model_version": "tfidf_logreg_bootstrap-e5633a85",
+  "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+  "dataset_synthetic": true,
+  "taxonomy_version": "taxonomy-2026.12.1",
+  "sha256": "9fa2386e4e41a90b5ba80887471c6eccf59daadc233a39adecd850c34ab073dd",
+  "exported_at": "2026-12-26T11:02:46.548176+00:00",
+  "export_command": "python ml/scripts/export_ts_model.py",
+  "note": "Generated file. Do not hand-edit. Retrain with ml/scripts/train.py and re-export."
+}

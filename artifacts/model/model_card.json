@@ -1,0 +1,24 @@
+{
+  "model_name": "tfidf_logreg_bootstrap",
+  "model_version": "tfidf_logreg_bootstrap-e5633a85",
+  "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+  "dataset_synthetic": true,
+  "intended_use": "Engineering bootstrap baseline and decision-policy demonstration; provisional issue triage only.",
+  "not_intended_for": "High-stakes eligibility, legal or emergency decisions; emergency routing uses separate deterministic rules.",
+  "train_counts": {
+    "train": 252,
+    "val": 63,
+    "test": 63,
+    "ood_stress": 42,
+    "classes": 21
+  },
+  "selected_C": 2.0,
+  "temperature": 0.246327,
+  "test_macro_f1_calibrated": 0.4779,
+  "test_accuracy_calibrated": 0.5397,
+  "limitations": [
+    "Synthetic authored bootstrap corpus; not real-world accuracy.",
+    "Linear TF-IDF model cannot generalise reliably to unseen languages, slang or complex narratives.",
+    "21 classes, only 3 frozen test examples per class."
+  ]
+}

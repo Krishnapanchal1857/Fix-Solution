@@ -1,0 +1,42 @@
+{"id": "civic_road_infrastructure-ood-1", "text": "road me bada gaddha hai near market", "label": "civic_road_infrastructure", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_road_infrastructure-ood-2", "text": "footpath tuta hua hai station ke paas", "label": "civic_road_infrastructure", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_sanitation_water-ood-1", "text": "kachra 4 din se nahi utha", "label": "civic_sanitation_water", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_sanitation_water-ood-2", "text": "nal se ganda pani aa raha hai", "label": "civic_sanitation_water", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_streetlight_public_facility-ood-1", "text": "street light kharab hai gali andheri hai", "label": "civic_streetlight_public_facility", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_streetlight_public_facility-ood-2", "text": "public toilet saaf nahi hota", "label": "civic_streetlight_public_facility", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_public_service_delay-ood-1", "text": "ration card 6 mahine se pending hai", "label": "civic_public_service_delay", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_public_service_delay-ood-2", "text": "pension 3 mahine se nahi aayi", "label": "civic_public_service_delay", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_corruption-ood-1", "text": "clerk ne 5000 rupaye manga file ke liye", "label": "civic_corruption", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_corruption-ood-2", "text": "officer bribe maang raha hai", "label": "civic_corruption", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_official_misconduct-ood-1", "text": "clerk bahut badtameezi kar raha hai office me", "label": "civic_official_misconduct", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_official_misconduct-ood-2", "text": "officer complaint ki dhamki de raha hai", "label": "civic_official_misconduct", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_police_rights-ood-1", "text": "police FIR nahi likh rahi hai", "label": "civic_police_rights", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_police_rights-ood-2", "text": "thanedar complaint sunne ko taiyar nahi", "label": "civic_police_rights", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_housing-ood-1", "text": "landlord bathroom nahi banwa raha", "label": "civic_housing", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_housing-ood-2", "text": "society ki lift kharab hai", "label": "civic_housing", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_environment_health-ood-1", "text": "kabad jal raha hai khan khule me", "label": "civic_environment_health", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_environment_health-ood-2", "text": "paani jama hai machhar ho rahe hain", "label": "civic_environment_health", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_education_accessibility-ood-1", "text": "school me toilet nahi hai", "label": "civic_education_accessibility", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_education_accessibility-ood-2", "text": "school ki chhat leak ho rahi hai", "label": "civic_education_accessibility", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_electoral_political-ood-1", "text": "voter list me mera naam nahi hai", "label": "civic_electoral_political", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "civic_electoral_political-ood-2", "text": "RTI se road contract ki file chahiye", "label": "civic_electoral_political", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "food_label_additive-ood-1", "text": "packet pe INS 621 likha hai ye kya hai", "label": "food_label_additive", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "food_label_additive-ood-2", "text": "best before aur use by me kya farak hai", "label": "food_label_additive", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "food_adulteration-ood-1", "text": "rice packet me plastic ka tukda mila", "label": "food_adulteration", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "food_adulteration-ood-2", "text": "doodh phata hua hai packet me", "label": "food_adulteration", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "food_claim_marketing-ood-1", "text": "ad me likha hai immunity boost karta hai", "label": "food_claim_marketing", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "food_claim_marketing-ood-2", "text": "100% natural likha hai packet pe", "label": "food_claim_marketing", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "food_hygiene_premises-ood-1", "text": "restaurant ki kitchen gandi hai", "label": "food_hygiene_premises", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "food_hygiene_premises-ood-2", "text": "online biryani kharab aayi thi", "label": "food_hygiene_premises", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_immediate_danger-ood-1", "text": "koi peeche aa raha hai abhi madad karo", "label": "safety_immediate_danger", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_immediate_danger-ood-2", "text": "mera pati abhi maar raha hai bachao", "label": "safety_immediate_danger", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_harassment_stalking-ood-1", "text": "roz market me ladke chhedte hain", "label": "safety_harassment_stalking", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_harassment_stalking-ood-2", "text": "ek aadmi ghar ke bahar khada rehta hai", "label": "safety_harassment_stalking", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_workplace_harassment-ood-1", "text": "manager promotion ke liye sexual favour maang raha hai", "label": "safety_workplace_harassment", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_workplace_harassment-ood-2", "text": "office me senior gandi baatein karta hai", "label": "safety_workplace_harassment", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_domestic_violence-ood-1", "text": "pati peeta hai roz sharab peeke", "label": "safety_domestic_violence", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_domestic_violence-ood-2", "text": "saas dahej ke liye pareshan karti hai", "label": "safety_domestic_violence", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_cyber_abuse-ood-1", "text": "ex private photo leak karne ki dhamki de raha hai", "label": "safety_cyber_abuse", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_cyber_abuse-ood-2", "text": "fake insta profile meri photo se bani hai", "label": "safety_cyber_abuse", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_travel_checkin-ood-1", "text": "late night train hai parents ko update karna hai", "label": "safety_travel_checkin", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}
+{"id": "safety_travel_checkin-ood-2", "text": "cab me location sister ko share karni hai", "label": "safety_travel_checkin", "language": "hi-Latn", "synthetic": true, "source": "authored_ood_stress"}

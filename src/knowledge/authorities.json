@@ -1,0 +1,431 @@
+{
+  "version": "authorities-2026.12.26-r1",
+  "compiled_at": "2026-12-26T00:00:00.000Z",
+  "status_note": "Versioned routing registry for the Mumbai pilot. SOURCE_OPENED means the official page was accessed during compilation; it is not a human review. UNVERIFIED records remain visible with that label and are never used as the automated handoff target. Confirm the current channel, jurisdiction and requirements before relying on any route.",
+  "coverage": {
+    "pilot": {
+      "city_key": "mumbai",
+      "city_name": "Mumbai",
+      "state_key": "maharashtra",
+      "state_name": "Maharashtra",
+      "country": "India",
+      "aliases": [
+        "mumbai", "bombay", "dadar", "bandra", "andheri", "borivali", "colaba",
+        "malad", "powai", "goregaon", "jogeshwari", "chembur", "mulund", "worli",
+        "lower parel", "parel", "fort", "churchgate", "cst", "csmt", "byculla",
+        "mahim", "dharavi", "sion", "matunga", "khar", "santacruz", "vile parle",
+        "juhu", "versova", "ghatkopar", "vikhroli", "bhandup", "kandivali",
+        "borivali", "dahisar", "kanjurmarg", "wadala", "sewri", "tardeo",
+        "grant road", "charni road", "marine lines", "south mumbai", "western suburbs",
+        "eastern suburbs", "mumbai suburban"
+      ]
+    },
+    "state_aliases": ["maharashtra"],
+    "other_cities": [
+      { "city_key": "pune", "city_name": "Pune", "state_key": "maharashtra", "state_name": "Maharashtra", "aliases": ["pune", "pimpri", "chinchwad", "pimpri-chinchwad"] },
+      { "city_key": "thane", "city_name": "Thane", "state_key": "maharashtra", "state_name": "Maharashtra", "aliases": ["thane"] },
+      { "city_key": "navi-mumbai", "city_name": "Navi Mumbai", "state_key": "maharashtra", "state_name": "Maharashtra", "aliases": ["navi mumbai", "vashi", "nerul", "belapur", "kharghar", "panvel"] },
+      { "city_key": "nagpur", "city_name": "Nagpur", "state_key": "maharashtra", "state_name": "Maharashtra", "aliases": ["nagpur"] },
+      { "city_key": "nashik", "city_name": "Nashik", "state_key": "maharashtra", "state_name": "Maharashtra", "aliases": ["nashik", "nasik"] },
+      { "city_key": "aurangabad", "city_name": "Chhatrapati Sambhajinagar (Aurangabad)", "state_key": "maharashtra", "state_name": "Maharashtra", "aliases": ["aurangabad", "sambhajinagar"] },
+      { "city_key": "kolhapur", "city_name": "Kolhapur", "state_key": "maharashtra", "state_name": "Maharashtra", "aliases": ["kolhapur"] },
+      { "city_key": "solapur", "city_name": "Solapur", "state_key": "maharashtra", "state_name": "Maharashtra", "aliases": ["solapur", "sholapur"] },
+      { "city_key": "delhi", "city_name": "Delhi", "state_key": null, "state_name": "Delhi (NCT)", "aliases": ["delhi", "new delhi", "noida", "gurugram", "gurgaon", "faridabad", "ghaziabad"] },
+      { "city_key": "bengaluru", "city_name": "Bengaluru", "state_key": null, "state_name": "Karnataka", "aliases": ["bengaluru", "bangalore"] },
+      { "city_key": "hyderabad", "city_name": "Hyderabad", "state_key": null, "state_name": "Telangana", "aliases": ["hyderabad", "secunderabad"] },
+      { "city_key": "chennai", "city_name": "Chennai", "state_key": null, "state_name": "Tamil Nadu", "aliases": ["chennai", "madras"] },
+      { "city_key": "kolkata", "city_name": "Kolkata", "state_key": null, "state_name": "West Bengal", "aliases": ["kolkata", "calcutta"] },
+      { "city_key": "ahmedabad", "city_name": "Ahmedabad", "state_key": null, "state_name": "Gujarat", "aliases": ["ahmedabad"] },
+      { "city_key": "jaipur", "city_name": "Jaipur", "state_key": null, "state_name": "Rajasthan", "aliases": ["jaipur"] },
+      { "city_key": "lucknow", "city_name": "Lucknow", "state_key": null, "state_name": "Uttar Pradesh", "aliases": ["lucknow"] },
+      { "city_key": "kochi", "city_name": "Kochi", "state_key": null, "state_name": "Kerala", "aliases": ["kochi", "cochin", "ernakulam"] }
+    ]
+  },
+  "authorities": [
+    {
+      "authority_id": "bmc_grievance",
+      "name": "Brihanmumbai Municipal Corporation (BMC)",
+      "channel_name": "BMC official citizen portal",
+      "url": "https://portal.mcgm.gov.in/irj/portal/anonymous",
+      "jurisdiction_scope": { "level": "city", "key": "mumbai" },
+      "scope_label": "Mumbai city (BMC jurisdiction)",
+      "category_fit": {
+        "civic_road_infrastructure": "primary",
+        "civic_sanitation_water": "primary",
+        "civic_streetlight_public_facility": "primary",
+        "civic_environment_health": "conditional",
+        "civic_housing": "conditional",
+        "civic_education_accessibility": "conditional"
+      },
+      "priority": 10,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "Use the grievance/complaint section of the official portal and confirm the current menu and ward. Some roads, drains, buildings and services belong to another public agency.",
+      "notes": "Official BMC portal was reached on 26 Dec 2026. Not every road, drain, building or school in Mumbai is maintained by BMC. Conditional fit entries need facts checked before filing."
+    },
+    {
+      "authority_id": "acb_maharashtra",
+      "name": "Anti-Corruption Bureau, Maharashtra",
+      "channel_name": "ACB online bribe complaint",
+      "url": "https://acb.maharashtra.gov.in/bribe-complaint",
+      "jurisdiction_scope": { "level": "state", "key": "maharashtra" },
+      "scope_label": "Maharashtra (ACB)",
+      "category_fit": {
+        "civic_corruption": "primary",
+        "civic_official_misconduct": "conditional"
+      },
+      "priority": 20,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "The ACB website lists toll-free 1064, WhatsApp +91 9930997700 and an online complaint form. Do not confront anyone, pay a bribe, or create evidence at personal risk; keep yourself safe.",
+      "notes": "Official ACB website was reached on 26 Dec 2026. Complaint handling and what counts as a cognizable offence depend on facts and current law. FixSolution does not contact ACB."
+    },
+    {
+      "authority_id": "lokayukta_maharashtra",
+      "name": "Lokayukta, Maharashtra",
+      "channel_name": "Lokayukta official website",
+      "url": "https://lokayukta.maharashtra.gov.in/",
+      "jurisdiction_scope": { "level": "state", "key": "maharashtra" },
+      "scope_label": "Maharashtra (Lokayukta)",
+      "category_fit": {
+        "civic_official_misconduct": "primary",
+        "civic_corruption": "support"
+      },
+      "priority": 30,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "Confirm on the official website whether your complaint falls within the Lokayukta's current jurisdiction and what form or channel is required.",
+      "notes": "Official website root was reached on 26 Dec 2026; complaint procedure was not reviewed. Administrative grievances about public servants may belong here or with a department's grievance cell. Not every allegation is within the Lokayukta's jurisdiction."
+    },
+    {
+      "authority_id": "maharashtra_rts",
+      "name": "Right to Public Services, Government of Maharashtra",
+      "channel_name": "RTS Act official department page",
+      "url": "https://lj.maharashtra.gov.in/en/rts-act/",
+      "jurisdiction_scope": { "level": "state", "key": "maharashtra" },
+      "scope_label": "Maharashtra (notified services only)",
+      "category_fit": {
+        "civic_public_service_delay": "primary",
+        "civic_official_misconduct": "support"
+      },
+      "priority": 40,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "The official page states the Act covers notified services and describes first and second appeals to higher authorities and a third appeal to the Maharashtra State Commission for Right to Public Service. Confirm whether your service is notified and the current appeal channel before acting.",
+      "notes": "Page content reviewed on 26 Dec 2026 (department page last updated 07 May 2025). Not every government service is notified under the Act. This registry has an Act-level legal record, not a section-level citation."
+    },
+    {
+      "authority_id": "mumbai_police_online",
+      "name": "Mumbai Police",
+      "channel_name": "Mumbai Police online complaint",
+      "url": "https://www.mumbaipolice.gov.in/OnlineComplaints",
+      "jurisdiction_scope": { "level": "city", "key": "mumbai" },
+      "scope_label": "Mumbai city (Mumbai Police)",
+      "category_fit": {
+        "civic_police_rights": "primary",
+        "safety_harassment_stalking": "support"
+      },
+      "priority": 50,
+      "verification_status": "UNVERIFIED",
+      "last_checked_at": null,
+      "next_review_at": "2027-01-31T00:00:00.000Z",
+      "contact_note": "In immediate danger call 112. An online complaint is not automatically an FIR; serious or cognizable offences may require prompt contact with a police station.",
+      "notes": "URL is from the supplied research register; the page returned a server error during compilation and was not independently reviewed. Recheck before relying on it."
+    },
+    {
+      "authority_id": "maharashtra_police_citizen",
+      "name": "Maharashtra Police",
+      "channel_name": "Maharashtra Police citizen services",
+      "url": "https://citizen.mahapolice.gov.in/Citizen/mh/contactUs.aspx",
+      "jurisdiction_scope": { "level": "state", "key": "maharashtra" },
+      "scope_label": "Maharashtra (Maharashtra Police)",
+      "category_fit": {
+        "civic_police_rights": "primary",
+        "safety_harassment_stalking": "support"
+      },
+      "priority": 60,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "An online complaint may be referred to the concerned police station and is not necessarily FIR registration. For immediate danger call 112.",
+      "notes": "Official citizen-services page was reached on 26 Dec 2026; specific online form behaviour was not tested."
+    },
+    {
+      "authority_id": "maharera",
+      "name": "MahaRERA",
+      "channel_name": "MahaRERA official portal",
+      "url": "https://www.maharera.maharashtra.gov.in/",
+      "jurisdiction_scope": { "level": "state", "key": "maharashtra" },
+      "scope_label": "Maharashtra (registered real-estate projects and specified matters)",
+      "category_fit": {
+        "civic_housing": "conditional"
+      },
+      "priority": 70,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "MahaRERA handles specified real-estate and homebuyer matters. Rent, tenancy, housing-society and many repair disputes usually follow other forums. Consider a qualified lawyer for high-risk housing disputes.",
+      "notes": "Official portal root was reached on 26 Dec 2026; eligibility and procedure were not reviewed. Conditional fit only."
+    },
+    {
+      "authority_id": "mpcb",
+      "name": "Maharashtra Pollution Control Board (MPCB)",
+      "channel_name": "MPCB official website",
+      "url": "https://mpcb.gov.in/",
+      "jurisdiction_scope": { "level": "state", "key": "maharashtra" },
+      "scope_label": "Maharashtra (pollution regulation)",
+      "category_fit": {
+        "civic_environment_health": "conditional"
+      },
+      "priority": 80,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "Industrial pollution, noise from industrial sources and certain waste/water violations may fall to MPCB; local sanitation, garbage burning and mosquito breeding often go to the municipal body. Confirm the correct authority.",
+      "notes": "Official website root was reached on 26 Dec 2026; complaint procedure was not reviewed. Conditional fit only."
+    },
+    {
+      "authority_id": "school_education_maharashtra",
+      "name": "School Education & Sports Department, Maharashtra",
+      "channel_name": "School Education Department official website",
+      "url": "https://education.maharashtra.gov.in/",
+      "jurisdiction_scope": { "level": "state", "key": "maharashtra" },
+      "scope_label": "Maharashtra (school education)",
+      "category_fit": {
+        "civic_education_accessibility": "conditional"
+      },
+      "priority": 90,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "The correct forum depends on whether the school is government, local-body, aided or private, and on the board. For access barriers, also involve the institution's grievance officer and the relevant disability authority.",
+      "notes": "Official website root was reached on 26 Dec 2026; grievance route was not reviewed. Conditional fit only."
+    },
+    {
+      "authority_id": "depwd",
+      "name": "Department of Empowerment of Persons with Disabilities (Divyangjan)",
+      "channel_name": "DEPwD official website",
+      "url": "https://depwd.gov.in/",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (disability rights)",
+      "category_fit": {
+        "civic_education_accessibility": "support"
+      },
+      "priority": 95,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "National department for disability policy and rights. Accessibility grievances may also go to the school/transport institution and the district disability officer.",
+      "notes": "Official website root was reached on 26 Dec 2026; specific grievance route was not reviewed."
+    },
+    {
+      "authority_id": "eci",
+      "name": "Election Commission of India",
+      "channel_name": "Election Commission of India official website",
+      "url": "https://www.eci.gov.in/",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (election process only)",
+      "category_fit": {
+        "civic_electoral_political": "conditional"
+      },
+      "priority": 100,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "Only election-process complaints belong with the Election Commission. A policy disagreement is not a legal complaint. A service-delivery concern involving an elected representative may belong with the service authority instead.",
+      "notes": "Official website root was reached on 26 Dec 2026; complaint categories were not reviewed. Conditional fit only."
+    },
+    {
+      "authority_id": "ceo_maharashtra",
+      "name": "Chief Electoral Officer, Maharashtra",
+      "channel_name": "CEO Maharashtra official website",
+      "url": "https://ceo.maharashtra.gov.in/",
+      "jurisdiction_scope": { "level": "state", "key": "maharashtra" },
+      "scope_label": "Maharashtra (election process only)",
+      "category_fit": {
+        "civic_electoral_political": "conditional"
+      },
+      "priority": 105,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "State election machinery for specified election-process concerns. Not a channel for policy disagreements or general service grievances.",
+      "notes": "Official website root was reached on 26 Dec 2026; complaint procedure was not reviewed. Conditional fit only."
+    },
+    {
+      "authority_id": "rti_online",
+      "name": "RTI Online (Department of Personnel & Training)",
+      "channel_name": "RTI Online portal",
+      "url": "https://rtionline.gov.in/",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (central public authorities participating in RTI Online)",
+      "category_fit": {
+        "civic_electoral_political": "support"
+      },
+      "priority": 110,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "For requests for information held by participating central public authorities. State public authorities may have a separate RTI portal or procedure.",
+      "notes": "Official portal was reached on 26 Dec 2026; eligibility and current process were not reviewed."
+    },
+    {
+      "authority_id": "food_safety_connect",
+      "name": "FSSAI — Food Safety Connect",
+      "channel_name": "Food Safety Connect consumer grievance portal",
+      "url": "https://foscos.fssai.gov.in/consumergrievance/general-information",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (FSSAI consumer grievances)",
+      "category_fit": {
+        "food_adulteration": "primary",
+        "food_hygiene_premises": "primary",
+        "food_label_additive": "support",
+        "food_claim_marketing": "conditional"
+      },
+      "priority": 120,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "Official FSSAI grievance route for packaged food, food premises and online food-delivery concerns. Recheck the current complaint types, login requirements and fields before filing. Not for medical emergencies.",
+      "notes": "Official Food Safety Connect page responded on 26 Dec 2026; its dynamic content and live submission requirements were not tested. FixSolution does not file complaints."
+    },
+    {
+      "authority_id": "national_consumer_helpline",
+      "name": "National Consumer Helpline (NCH)",
+      "channel_name": "National Consumer Helpline contact portal",
+      "url": "https://www.consumerhelpline.gov.in/public/contact",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (consumer grievances)",
+      "category_fit": {
+        "food_claim_marketing": "primary",
+        "food_label_additive": "support"
+      },
+      "priority": 125,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "The National Consumer Helpline is a consumer grievance channel. It is not a food laboratory or a court. Confirm current contact options and hours on the official page.",
+      "notes": "Official contact page was reached on 26 Dec 2026. Current hours/phone options were not transcribed here; use the official page."
+    },
+    {
+      "authority_id": "ccpa",
+      "name": "Central Consumer Protection Authority (CCPA)",
+      "channel_name": "CCPA official website",
+      "url": "https://ccpa.doca.gov.in/",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (consumer protection regulation)",
+      "category_fit": {
+        "food_claim_marketing": "support"
+      },
+      "priority": 130,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "CCPA addresses consumer rights, unfair trade practices and misleading advertisements at a broader level; it is not an individual refund forum. Use the National Consumer Helpline for an individual consumer grievance.",
+      "notes": "Official website was reached on 26 Dec 2026; specific powers/procedure were not reviewed."
+    },
+    {
+      "authority_id": "women_helpline_181",
+      "name": "Women Helpline (181)",
+      "channel_name": "Ministry of Women & Child Development — Women Helpline information page",
+      "url": "https://www.wcd.gov.in/public/women/help",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (Women Helpline 181)",
+      "category_fit": {
+        "safety_harassment_stalking": "primary",
+        "safety_domestic_violence": "primary",
+        "safety_travel_checkin": "primary",
+        "safety_workplace_harassment": "support",
+        "safety_cyber_abuse": "support",
+        "safety_immediate_danger": "support"
+      },
+      "priority": 140,
+      "verification_status": "UNVERIFIED",
+      "last_checked_at": null,
+      "next_review_at": "2027-01-31T00:00:00.000Z",
+      "contact_note": "Dial 181 in India for the Women Helpline. In immediate danger call 112. Availability and local referral options should be confirmed when you call.",
+      "notes": "URL and 181 number are from the supplied research register. The page could not be opened during compilation, so current operational details are unverified."
+    },
+    {
+      "authority_id": "112_erss",
+      "name": "112 — Emergency Response Support System (India)",
+      "channel_name": "112 official emergency services portal",
+      "url": "https://112.gov.in/",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (emergency services)",
+      "category_fit": {
+        "safety_immediate_danger": "primary",
+        "safety_harassment_stalking": "support",
+        "safety_workplace_harassment": "support",
+        "safety_domestic_violence": "support",
+        "safety_cyber_abuse": "support",
+        "safety_travel_checkin": "support"
+      },
+      "priority": 150,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "Dial 112 in an emergency. FixSolution is not an emergency responder, does not dispatch police or ambulances, and cannot guarantee that a call connects or that help arrives.",
+      "notes": "Official portal was reached on 26 Dec 2026. Emergency availability depends on network, device and emergency-service capacity."
+    },
+    {
+      "authority_id": "ncw_portal",
+      "name": "National Commission for Women (NCW)",
+      "channel_name": "NCW online complaint portal",
+      "url": "https://ncwapps.nic.in/",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (NCW complaint mandate)",
+      "category_fit": {
+        "safety_harassment_stalking": "primary",
+        "safety_cyber_abuse": "primary",
+        "safety_workplace_harassment": "support",
+        "safety_domestic_violence": "support"
+      },
+      "priority": 145,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "NCW receives complaints within its mandate and may refer them; it is not an emergency service or a court. For immediate danger call 112.",
+      "notes": "Official portal was reached on 26 Dec 2026; mandate, eligibility and case categories were not reviewed."
+    },
+    {
+      "authority_id": "cybercrime_portal",
+      "name": "National Cyber Crime Reporting Portal",
+      "channel_name": "Cybercrime reporting portal (cybercrime.gov.in)",
+      "url": "https://cybercrime.gov.in/",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (cybercrime reporting)",
+      "category_fit": {
+        "safety_cyber_abuse": "primary",
+        "safety_harassment_stalking": "conditional"
+      },
+      "priority": 142,
+      "verification_status": "SOURCE_OPENED",
+      "last_checked_at": "2026-12-26T00:00:00.000Z",
+      "next_review_at": "2027-03-31T00:00:00.000Z",
+      "contact_note": "Use the official cybercrime portal for online abuse and image-based threats. Preserve screenshots and URLs; do not confront the person. For immediate danger call 112. For urgent financial cyber fraud, call the national cyber-fraud helpline 1930.",
+      "notes": "Official portal was reached on 26 Dec 2026; specific categories and evidence requirements were not reviewed."
+    },
+    {
+      "authority_id": "posh_route",
+      "name": "Workplace sexual harassment redressal route (Internal Committee / Local Committee)",
+      "channel_name": "POSH Act — employer Internal Committee or district Local Committee",
+      "url": "https://www.indiacode.nic.in/bitstream/123456789/19302/1/sexual_harrassment_of_women_at_workplace_act_2013.pdf",
+      "jurisdiction_scope": { "level": "india", "key": "india" },
+      "scope_label": "India (workplaces covered by the POSH Act)",
+      "category_fit": {
+        "safety_workplace_harassment": "primary"
+      },
+      "priority": 165,
+      "verification_status": "UNVERIFIED",
+      "last_checked_at": null,
+      "next_review_at": "2027-01-31T00:00:00.000Z",
+      "contact_note": "The correct forum depends on the workplace, employer and committee facts. Many employers have an Internal Committee; district Local Committees handle other cases. A qualified professional, 181 or NCW can help you understand options. There is no single national online complaint form.",
+      "notes": "No single official complaint portal exists for all workplaces. The linked India Code PDF is from the research register and was not opened during compilation. Treat as unverified guidance, not a filing channel."
+    }
+  ]
+}

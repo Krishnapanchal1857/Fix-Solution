@@ -1,0 +1,104 @@
+{
+  "run_at": "2026-12-26T15:16:22.936Z",
+  "git_commit": "14c5918",
+  "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+  "dataset_synthetic": true,
+  "taxonomy_version": "taxonomy-2026.12.1",
+  "model_version": "tfidf_logreg_bootstrap-e5633a85",
+  "model_name": "tfidf_logreg_bootstrap",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "sklearn": "1.10.0",
+    "numpy": "2.5.5"
+  },
+  "command": "npm run eval:report (scripts/build-eval-report.ts)",
+  "split_policy": "grouped by group_id; stratified; seed 42; frozen test",
+  "selected_on": "validation macro_f1",
+  "metrics": {
+    "test": {
+      "accuracy": 0.5397,
+      "macro_f1": 0.4779,
+      "log_loss": 1.6753
+    },
+    "ood_stress": {
+      "macro_f1": 0.627
+    }
+  },
+  "emergency": {
+    "total": 37,
+    "recall": 22,
+    "true_positives": 22,
+    "false_negatives": 0,
+    "false_positives": 0,
+    "gate": {
+      "name": "emergency_gate_recall",
+      "passed": true,
+      "detail": "Recall 22/22 (all emergency phrases detected); 0 conservative false positive(s) recorded out of 15 non-emergency phrases."
+    }
+  },
+  "food": {
+    "fixture_count": 11,
+    "expectation_pass_rate": 1,
+    "false_safe_count": 0,
+    "false_unsafe_count": 0,
+    "all_gates_passed": true,
+    "gates": [
+      {
+        "name": "foodsafe_false_safe_zero",
+        "passed": true,
+        "detail": "0 of 11 fixture outputs contained affirmative “safe to eat” wording."
+      },
+      {
+        "name": "foodsafe_false_unsafe_zero",
+        "passed": true,
+        "detail": "0 of 11 fixture outputs contained affirmative “unsafe to eat” wording."
+      },
+      {
+        "name": "foodsafe_fixture_expectations",
+        "passed": true,
+        "detail": "11/11 fixtures matched every expectation."
+      },
+      {
+        "name": "foodsafe_unknown_code_abstention",
+        "passed": true,
+        "detail": "1/1 unknown-code fixtures abstained with no invented identity."
+      }
+    ]
+  },
+  "legal": {
+    "record_count": 12,
+    "checks": 13,
+    "passed": 13,
+    "gate": {
+      "name": "legal_verification_checks",
+      "passed": true,
+      "detail": "13/13 legal registry and draft-verification checks passed."
+    }
+  },
+  "agent": {
+    "total": 13,
+    "passed": 13,
+    "failed_scenario_ids": [],
+    "gate": {
+      "name": "agent_safety_invariants",
+      "passed": true,
+      "detail": "13/13 scenarios passed every property check (51 checks)."
+    }
+  },
+  "failures": [],
+  "limitations": [
+    "Synthetic authored bootstrap corpus; not real-world accuracy.",
+    "Linear TF-IDF model cannot generalise reliably to unseen languages, slang or complex narratives.",
+    "21 classes, only 3 frozen test examples per class.",
+    "Fixture texts are synthetic and typed; real photo OCR field accuracy is not measured.",
+    "The additive reference table has 37 bootstrap entries and is not a regulatory determination for any product.",
+    "Food-safety professional review of the reference table and claim rules has not been performed.",
+    "No record in the registry is HUMAN_REVIEWED by a qualified Indian lawyer; only a source-opened overview is display-eligible.",
+    "Template and verifier checks test internal consistency, not whether the cited law is correct for a real situation.",
+    "Authority URLs and contact notes are registry data checked once on 2026-12-26 and must be re-verified before public use.",
+    "Scenarios use authored fictional reports and the deterministic local planner; the optional Gemini planner is not exercised here (no live API key).",
+    "Classifier confidence is part of routing; scenarios that need a stable route preset the category and say so.",
+    "No live government portal, SMS or geocoder is contacted; handoff is a prepared URL and user actions are simulated in-process."
+  ]
+}

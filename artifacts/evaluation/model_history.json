@@ -1,0 +1,38 @@
+[
+  {
+    "run_at": "2026-12-26T12:07:27.231Z",
+    "model_version": "tfidf_logreg_bootstrap-e5633a85",
+    "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+    "drift": "first recorded run — no previous version to compare"
+  },
+  {
+    "run_at": "2026-12-26T12:08:02.115Z",
+    "model_version": "tfidf_logreg_bootstrap-e5633a85",
+    "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+    "drift": "none — same model version and dataset version as previous recorded run"
+  },
+  {
+    "run_at": "2026-12-26T14:50:59.947Z",
+    "model_version": "tfidf_logreg_bootstrap-e5633a85",
+    "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+    "drift": "none — same model version and dataset version as previous recorded run"
+  },
+  {
+    "run_at": "2026-12-26T14:51:18.146Z",
+    "model_version": "tfidf_logreg_bootstrap-e5633a85",
+    "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+    "drift": "none — same model version and dataset version as previous recorded run"
+  },
+  {
+    "run_at": "2026-12-26T14:51:50.781Z",
+    "model_version": "tfidf_logreg_bootstrap-e5633a85",
+    "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+    "drift": "none — same model version and dataset version as previous recorded run"
+  },
+  {
+    "run_at": "2026-12-26T15:16:22.936Z",
+    "model_version": "tfidf_logreg_bootstrap-e5633a85",
+    "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+    "drift": "none — same model version and dataset version as previous recorded run"
+  }
+]

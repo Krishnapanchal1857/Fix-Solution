@@ -1,0 +1,293 @@
+{
+  "dataset_version": "fixsolution-bootstrap-v1-fa13534e",
+  "created_at": "2026-12-26T11:02:34.755692+00:00",
+  "synthetic": true,
+  "source": "ml/data/seed_corpus.jsonl (authored engineering bootstrap; not collected from users)",
+  "label_count": 21,
+  "labels": [
+    "civic_road_infrastructure",
+    "civic_sanitation_water",
+    "civic_streetlight_public_facility",
+    "civic_public_service_delay",
+    "civic_corruption",
+    "civic_official_misconduct",
+    "civic_police_rights",
+    "civic_housing",
+    "civic_environment_health",
+    "civic_education_accessibility",
+    "civic_electoral_political",
+    "food_label_additive",
+    "food_adulteration",
+    "food_claim_marketing",
+    "food_hygiene_premises",
+    "safety_immediate_danger",
+    "safety_harassment_stalking",
+    "safety_workplace_harassment",
+    "safety_domestic_violence",
+    "safety_cyber_abuse",
+    "safety_travel_checkin"
+  ],
+  "taxonomy_version": "taxonomy-2026.12.1",
+  "counts": {
+    "total": 378,
+    "train": 252,
+    "val": 63,
+    "test": 63,
+    "duplicates_removed": 0,
+    "duplicate_texts_dropped": 0
+  },
+  "per_label": {
+    "civic_road_infrastructure": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_sanitation_water": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_streetlight_public_facility": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_public_service_delay": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_corruption": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_official_misconduct": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_police_rights": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_housing": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_environment_health": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_education_accessibility": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "civic_electoral_political": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "food_label_additive": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "food_adulteration": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "food_claim_marketing": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "food_hygiene_premises": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "safety_immediate_danger": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "safety_harassment_stalking": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "safety_workplace_harassment": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "safety_domestic_violence": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "safety_cyber_abuse": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    },
+    "safety_travel_checkin": {
+      "train": 12,
+      "val": 3,
+      "test": 3
+    }
+  },
+  "group_split": {
+    "policy": "group_id isolated; stratified; fixed seed",
+    "seed": 42,
+    "val_groups_per_label": 1,
+    "test_groups_per_label": 1,
+    "groups": {
+      "civic_road_infrastructure-g4": "val",
+      "civic_road_infrastructure-g2": "test",
+      "civic_road_infrastructure-g3": "train",
+      "civic_road_infrastructure-g5": "train",
+      "civic_road_infrastructure-g1": "train",
+      "civic_road_infrastructure-g6": "train",
+      "civic_sanitation_water-g4": "val",
+      "civic_sanitation_water-g1": "test",
+      "civic_sanitation_water-g3": "train",
+      "civic_sanitation_water-g5": "train",
+      "civic_sanitation_water-g6": "train",
+      "civic_sanitation_water-g2": "train",
+      "civic_streetlight_public_facility-g4": "val",
+      "civic_streetlight_public_facility-g2": "test",
+      "civic_streetlight_public_facility-g3": "train",
+      "civic_streetlight_public_facility-g1": "train",
+      "civic_streetlight_public_facility-g5": "train",
+      "civic_streetlight_public_facility-g6": "train",
+      "civic_public_service_delay-g2": "val",
+      "civic_public_service_delay-g3": "test",
+      "civic_public_service_delay-g4": "train",
+      "civic_public_service_delay-g5": "train",
+      "civic_public_service_delay-g6": "train",
+      "civic_public_service_delay-g1": "train",
+      "civic_corruption-g2": "val",
+      "civic_corruption-g4": "test",
+      "civic_corruption-g3": "train",
+      "civic_corruption-g1": "train",
+      "civic_corruption-g6": "train",
+      "civic_corruption-g5": "train",
+      "civic_official_misconduct-g3": "val",
+      "civic_official_misconduct-g2": "test",
+      "civic_official_misconduct-g1": "train",
+      "civic_official_misconduct-g4": "train",
+      "civic_official_misconduct-g5": "train",
+      "civic_official_misconduct-g6": "train",
+      "civic_police_rights-g6": "val",
+      "civic_police_rights-g2": "test",
+      "civic_police_rights-g4": "train",
+      "civic_police_rights-g1": "train",
+      "civic_police_rights-g3": "train",
+      "civic_police_rights-g5": "train",
+      "civic_housing-g5": "val",
+      "civic_housing-g4": "test",
+      "civic_housing-g1": "train",
+      "civic_housing-g2": "train",
+      "civic_housing-g6": "train",
+      "civic_housing-g3": "train",
+      "civic_environment_health-g3": "val",
+      "civic_environment_health-g2": "test",
+      "civic_environment_health-g5": "train",
+      "civic_environment_health-g4": "train",
+      "civic_environment_health-g6": "train",
+      "civic_environment_health-g1": "train",
+      "civic_education_accessibility-g4": "val",
+      "civic_education_accessibility-g2": "test",
+      "civic_education_accessibility-g1": "train",
+      "civic_education_accessibility-g6": "train",
+      "civic_education_accessibility-g5": "train",
+      "civic_education_accessibility-g3": "train",
+      "civic_electoral_political-g3": "val",
+      "civic_electoral_political-g2": "test",
+      "civic_electoral_political-g6": "train",
+      "civic_electoral_political-g4": "train",
+      "civic_electoral_political-g1": "train",
+      "civic_electoral_political-g5": "train",
+      "food_label_additive-g2": "val",
+      "food_label_additive-g1": "test",
+      "food_label_additive-g4": "train",
+      "food_label_additive-g3": "train",
+      "food_label_additive-g5": "train",
+      "food_label_additive-g6": "train",
+      "food_adulteration-g2": "val",
+      "food_adulteration-g4": "test",
+      "food_adulteration-g3": "train",
+      "food_adulteration-g5": "train",
+      "food_adulteration-g1": "train",
+      "food_adulteration-g6": "train",
+      "food_claim_marketing-g6": "val",
+      "food_claim_marketing-g4": "test",
+      "food_claim_marketing-g5": "train",
+      "food_claim_marketing-g2": "train",
+      "food_claim_marketing-g1": "train",
+      "food_claim_marketing-g3": "train",
+      "food_hygiene_premises-g5": "val",
+      "food_hygiene_premises-g2": "test",
+      "food_hygiene_premises-g1": "train",
+      "food_hygiene_premises-g6": "train",
+      "food_hygiene_premises-g4": "train",
+      "food_hygiene_premises-g3": "train",
+      "safety_immediate_danger-g5": "val",
+      "safety_immediate_danger-g1": "test",
+      "safety_immediate_danger-g4": "train",
+      "safety_immediate_danger-g6": "train",
+      "safety_immediate_danger-g2": "train",
+      "safety_immediate_danger-g3": "train",
+      "safety_harassment_stalking-g3": "val",
+      "safety_harassment_stalking-g4": "test",
+      "safety_harassment_stalking-g1": "train",
+      "safety_harassment_stalking-g6": "train",
+      "safety_harassment_stalking-g2": "train",
+      "safety_harassment_stalking-g5": "train",
+      "safety_workplace_harassment-g1": "val",
+      "safety_workplace_harassment-g6": "test",
+      "safety_workplace_harassment-g5": "train",
+      "safety_workplace_harassment-g2": "train",
+      "safety_workplace_harassment-g3": "train",
+      "safety_workplace_harassment-g4": "train",
+      "safety_domestic_violence-g4": "val",
+      "safety_domestic_violence-g3": "test",
+      "safety_domestic_violence-g5": "train",
+      "safety_domestic_violence-g6": "train",
+      "safety_domestic_violence-g2": "train",
+      "safety_domestic_violence-g1": "train",
+      "safety_cyber_abuse-g5": "val",
+      "safety_cyber_abuse-g4": "test",
+      "safety_cyber_abuse-g6": "train",
+      "safety_cyber_abuse-g2": "train",
+      "safety_cyber_abuse-g1": "train",
+      "safety_cyber_abuse-g3": "train",
+      "safety_travel_checkin-g1": "val",
+      "safety_travel_checkin-g6": "test",
+      "safety_travel_checkin-g3": "train",
+      "safety_travel_checkin-g5": "train",
+      "safety_travel_checkin-g4": "train",
+      "safety_travel_checkin-g2": "train"
+    }
+  },
+  "corpus_sha256": "fa13534efef3745200d93f908cfd3c949c3541091985a30180a865e171c3c153",
+  "known_limitations": [
+    "Authored synthetic sentences written for pipeline validation, not real user reports.",
+    "Not representative of Mumbai, Maharashtra or India; no demographic or dialect sampling.",
+    "No independent annotator agreement; groups were written by the same authors as the taxonomy.",
+    "Small test set: 3 examples per class; confidence intervals would be wide.",
+    "OOD stress file uses Romanised Hindi and is reported separately, never merged into test metrics."
+  ],
+  "taxonomy_sha256": "83245e49982470511010d2335287047647875ac927a4b9cdd319f76bc0eefd98",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0"
+  }
+}

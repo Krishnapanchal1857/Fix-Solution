@@ -1,0 +1,182 @@
+// FixSolution PostgreSQL schema.
+// The full versioned CaseState document lives in Case.state (JSONB); indexed columns
+// duplicate only what is needed for ownership, listing, retention and review queries.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  displayName     String?
+  phoneHash       String?   @unique
+  phoneMasked     String?
+  phoneVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+  cases           Case[]
+}
+
+model Case {
+  id        String    @id @default(cuid())
+  ownerId   String
+  owner     User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  domain    String
+  title     String
+  status    String
+  language  String    @default("en")
+  urgency   String    @default("routine")
+  state     Json
+  version   Int       @default(1)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  events    CaseEvent[]
+  evidence  Evidence[]
+  runs      AgentRun[]
+  approvals Approval[]
+  consents  ConsentRecord[]
+
+  @@index([ownerId, deletedAt])
+  @@index([status])
+  @@index([domain])
+}
+
+model CaseEvent {
+  id        String   @id @default(cuid())
+  caseId    String
+  case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  seq       Int
+  type      String
+  tool      String?
+  summary   String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@unique([caseId, seq])
+  @@index([caseId, createdAt])
+  @@map("AgentEvent")
+}
+
+model Evidence {
+  id                 String    @id @default(cuid())
+  caseId             String
+  case               Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  kind               String
+  fileName           String
+  mimeType           String
+  sizeBytes          Int
+  sha256             String
+  storageKey         String    @unique
+  consent            Boolean   @default(false)
+  retentionExpiresAt DateTime?
+  metadataStripped   Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  deletedAt          DateTime?
+
+  @@index([caseId])
+  @@index([sha256])
+}
+
+model AgentRun {
+  id          String    @id @default(cuid())
+  caseId      String
+  case        Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  planner     String
+  model       String?
+  status      String
+  stepCount   Int       @default(0)
+  plannerCalls Int      @default(0)
+  toolCalls   Int       @default(0)
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  errorCode   String?
+
+  @@index([caseId, startedAt])
+}
+
+model Approval {
+  id          String    @id @default(cuid())
+  caseId      String
+  case        Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  action      String
+  payloadHash String
+  decision    String
+  note        String?
+  decidedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([caseId, createdAt])
+}
+
+model ConsentRecord {
+  id            String   @id @default(cuid())
+  caseId        String
+  case          Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  purpose       String
+  granted       Boolean
+  noticeVersion String
+  recordedAt    DateTime @default(now())
+
+  @@index([caseId, purpose])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorRef   String
+  action     String
+  targetType String
+  targetRef  String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([actorRef, createdAt])
+  @@index([action, createdAt])
+}
+
+model ReviewItem {
+  id             String    @id @default(cuid())
+  caseId         String?
+  source         String
+  inputText      String
+  predictedLabel String
+  confidence     Float
+  modelVersion   String
+  status         String    @default("pending")
+  correctedLabel String?
+  reviewerNote   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([status, createdAt])
+}
+
+model ModelEvaluation {
+  id              String   @id @default(cuid())
+  modelName       String
+  modelVersion    String
+  datasetVersion  String
+  datasetSynthetic Boolean
+  metrics         Json
+  createdAt       DateTime @default(now())
+
+  @@index([modelName, createdAt])
+}
+
+model KnowledgeSnapshot {
+  id        String   @id @default(cuid())
+  kind      String
+  version   String
+  checksum  String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@unique([kind, version])
+}

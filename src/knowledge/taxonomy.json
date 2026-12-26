@@ -1,0 +1,277 @@
+{
+  "version": "taxonomy-2026.12.1",
+  "domains": [
+    {
+      "id": "civic",
+      "name": "CivicFix",
+      "label": "Civic & public services",
+      "description": "Municipal, government-service, housing, environment, education and public-conduct problems."
+    },
+    {
+      "id": "food",
+      "name": "FoodSafe",
+      "label": "Food label & safety",
+      "description": "Packaged-food labels, additives, claims and suspected food-safety concerns."
+    },
+    {
+      "id": "safety",
+      "name": "Safety",
+      "label": "Women's Safety Companion",
+      "description": "Immediate danger routing, harassment, stalking, workplace and domestic violence, cyber abuse and travel check-ins."
+    }
+  ],
+  "categories": [
+    {
+      "id": "civic_road_infrastructure",
+      "domain": "civic",
+      "label": "Roads, footpaths & street infrastructure",
+      "definition": "Potholes, damaged roads or footpaths, unsafe crossings, fallen trees or branches blocking public access, and related public-realm infrastructure.",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["municipal_core", "road_asset_ownership"],
+      "evidenceChecklist": ["Photo showing the full defect and a wider context view", "Nearest landmark or area", "Date first noticed", "Whether anyone was injured or an vehicle was damaged"],
+      "clarifyingQuestion": "Which of these is closest to your problem: a road or footpath defect, garbage or drainage, a streetlight or public facility, or something else?"
+    },
+    {
+      "id": "civic_sanitation_water",
+      "domain": "civic",
+      "label": "Garbage, drainage, sewage & water supply",
+      "definition": "Garbage dumping, overflowing bins, blocked drains, sewage overflow, waterlogging, water leakage or suspected unsafe water supply.",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["municipal_core", "water_supply"],
+      "evidenceChecklist": ["Photo or short video of the condition", "Exact area or nearest landmark", "How long it has persisted", "Whether water is being used for drinking by anyone"],
+      "clarifyingQuestion": "Is this mainly about garbage, a blocked drain or sewage, drinking-water supply, or another civic service?"
+    },
+    {
+      "id": "civic_streetlight_public_facility",
+      "domain": "civic",
+      "label": "Streetlights, public toilets & public facilities",
+      "definition": "Broken streetlights, public toilet maintenance, damage to public property, unsafe public infrastructure or damaged playground equipment.",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["municipal_core", "public_property"],
+      "evidenceChecklist": ["Photo of the facility or damage", "Pole number or landmark if visible", "How long it has been out of service", "Any injury or immediate hazard"],
+      "clarifyingQuestion": "Which public facility is affected — a streetlight, public toilet, playground equipment, or another public asset?"
+    },
+    {
+      "id": "civic_public_service_delay",
+      "domain": "civic",
+      "label": "Government service delay or refusal",
+      "definition": "Delays or refusals in ration-card, pension, certificate, scholarship, public-distribution or government-hospital services, and help understanding the grievance route.",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["rts_act", "public_service_delivery"],
+      "evidenceChecklist": ["Which office and service", "Application or acknowledgement number", "Date of application and any promised timeline", "What you were told and by whom", "Copies of receipts or written replies"],
+      "clarifyingQuestion": "Which government service is delayed or refused, and which office is handling it?"
+    },
+    {
+      "id": "civic_corruption",
+      "domain": "civic",
+      "label": "Alleged bribery or corruption by a public servant",
+      "definition": "A reported allegation that a public servant demanded a bribe or misused official position in a public service or procurement process. Always framed as an allegation.",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["prevention_corruption", "acb_process"],
+      "evidenceChecklist": ["What was requested, by whom and in what role (no need to name anyone publicly)", "Date, time and place", "What service was pending", "Any documents, receipts or messages you already have — do not create evidence at personal risk"],
+      "clarifyingQuestion": "Are you reporting a demand for a bribe, misuse of an official position, or harassment by a public official?"
+    },
+    {
+      "id": "civic_official_misconduct",
+      "domain": "civic",
+      "label": "Alleged misconduct or intimidation by a public official",
+      "definition": "Reported harassment, intimidation, rude or obstructive conduct by a government official, or refusal of a service without a stated reason (non-bribery).",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["public_service_delivery", "rts_act"],
+      "evidenceChecklist": ["Office and official role involved", "Dates and what was said", "Written replies or acknowledgements", "Names of witnesses, if any"],
+      "clarifyingQuestion": "Was the concern about a bribe, intimidation or harassment, or a service being refused or delayed?"
+    },
+    {
+      "id": "civic_police_rights",
+      "domain": "civic",
+      "label": "Police complaint & citizen rights",
+      "definition": "Alleged police misconduct, refusal to acknowledge a complaint, guidance on reporting an incident, organizing a timeline, or distinguishing an administrative grievance from reporting a crime.",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["police_grievance", "criminal_law", "criminal_procedure"],
+      "evidenceChecklist": ["Police station or unit involved", "Date and time of the incident", "What you asked for and what happened", "Copies of any written complaint or acknowledgement", "Whether you fear immediate harm"],
+      "clarifyingQuestion": "Is this about police conduct or a complaint not being acknowledged, or are you trying to report a crime that happened to you?"
+    },
+    {
+      "id": "civic_housing",
+      "domain": "civic",
+      "label": "Housing, society & homebuyer concerns",
+      "definition": "Unsafe buildings, landlord/tenant repair disputes, housing-society maintenance or common-area concerns, and homebuyer/developer issues.",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["housing", "rera", "society"],
+      "evidenceChecklist": ["Your relationship to the property (owner, tenant, buyer, resident)", "Agreement or allotment letter", "Society or developer details", "Photos and written complaints already made", "Dates and amounts paid"],
+      "clarifyingQuestion": "Is this about a rental agreement, a housing society, a builder or home purchase, or the physical safety of a building?"
+    },
+    {
+      "id": "civic_environment_health",
+      "domain": "civic",
+      "label": "Environment & public-health hazards",
+      "definition": "Open sewage or stagnant water, mosquito-breeding conditions, illegal waste burning, suspected water contamination, excessive noise, industrial pollution or other public-health hazards (not a packaged-food label).",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["environment_protection", "water_air_noise", "waste"],
+      "evidenceChecklist": ["Location and how long the hazard has existed", "Photos or video without entering danger", "Whether the source is visible (drain, factory, burning site)", "Any health effects and whether medical care was sought"],
+      "clarifyingQuestion": "What kind of environmental hazard is it — sewage or stagnant water, waste burning, air or noise pollution, or contaminated water?"
+    },
+    {
+      "id": "civic_education_accessibility",
+      "domain": "civic",
+      "label": "Education services & accessibility",
+      "definition": "Government-school infrastructure, missing basic facilities, admission or scholarship grievances not covered by a service-delay complaint, unsafe school surroundings, or accessibility barriers in schools and public transport.",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["education", "accessibility"],
+      "evidenceChecklist": ["Name and type of school, college or transport service", "Nature of the facility or accessibility barrier", "Dates and any written complaint", "Photos that do not identify children unnecessarily"],
+      "clarifyingQuestion": "Is this about a school or college facility or admission issue, or about accessibility for a person with a disability?"
+    },
+    {
+      "id": "civic_electoral_political",
+      "domain": "civic",
+      "label": "Elections, public information & political matters",
+      "definition": "Election-process complaints, requests for public information, public-service delivery concerns involving an elected representative, or a policy disagreement. Never endorsement or opposition of a party or candidate.",
+      "emergencyAdjacent": false,
+      "needsLocation": "required",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["election", "right_to_information"],
+      "evidenceChecklist": ["What public body or elected office is involved", "Whether this is an election-process issue, an information request or a policy disagreement", "Dates and any written communication"],
+      "clarifyingQuestion": "Is this about an election process, a request for government information, a service problem linked to an elected office, or a policy disagreement?"
+    },
+    {
+      "id": "food_label_additive",
+      "domain": "food",
+      "label": "Food label, ingredients & additives",
+      "definition": "Understanding a packaged-food label: ingredients, INS/E additive codes, preservatives, allergens, nutrition claims, FSSAI licence, batch details or date marks.",
+      "emergencyAdjacent": false,
+      "needsLocation": "optional",
+      "needsDraft": false,
+      "candidateKnowledgeTags": ["food_label", "food_additives", "food_claims"],
+      "evidenceChecklist": ["Clear photo of the full label and ingredient panel", "Product name and brand", "Batch or lot number", "Date mark shown", "Any claim that concerns you"],
+      "clarifyingQuestion": "Is your question about reading a packaged-food label, or are you concerned that a food is adulterated or unsafe?"
+    },
+    {
+      "id": "food_adulteration",
+      "domain": "food",
+      "label": "Suspected food adulteration or contamination",
+      "definition": "A suspected adulterated, contaminated, spoiled or unsafe food product, a foreign object found in food, or illness reported after eating. A photo or label never proves adulteration.",
+      "emergencyAdjacent": false,
+      "needsLocation": "optional",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["food_safety", "food_safety_connect"],
+      "evidenceChecklist": ["Product, brand and batch/lot number", "Seller or outlet and purchase date", "Bill or payment record", "Original package and label photos", "What was observed and when", "For illness: seek medical care and keep medical records; do not wait for this analysis"],
+      "clarifyingQuestion": "Are you concerned that a food is adulterated or contaminated, or that a shop or restaurant is unhygienic?"
+    },
+    {
+      "id": "food_claim_marketing",
+      "domain": "food",
+      "label": "Misleading food claims or advertising",
+      "definition": "Concern about marketing, health, nutrition or 'natural' claims on a food product or advertisement that may need review against official claim rules.",
+      "emergencyAdjacent": false,
+      "needsLocation": "optional",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["food_claims", "consumer_claims"],
+      "evidenceChecklist": ["Exact wording of the claim", "Product or advertisement photo or link", "Where and when you saw it", "Why it concerns you"],
+      "clarifyingQuestion": "Is your concern about a health, nutrition or 'natural' claim, or about the conditions where the food was sold?"
+    },
+    {
+      "id": "food_hygiene_premises",
+      "domain": "food",
+      "label": "Food premises, hygiene or delivery",
+      "definition": "Suspected hygiene problems at a restaurant, shop, vendor, canteen or online food-delivery kitchen, including unsafe public food premises.",
+      "emergencyAdjacent": false,
+      "needsLocation": "optional",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["food_hygiene", "food_safety_connect"],
+      "evidenceChecklist": ["Name and location of the premises or online listing", "Date and time", "What was observed, without entering unsafe areas", "Photos or order records", "Any illness and whether medical care was sought"],
+      "clarifyingQuestion": "Where was the food from — a shop or restaurant, an online delivery, or a packaged product?"
+    },
+    {
+      "id": "safety_immediate_danger",
+      "domain": "safety",
+      "label": "Immediate danger or emergency",
+      "definition": "Threat of immediate physical harm, being followed now, an attack in progress, confinement, or a medical emergency. Routed to emergency guidance before any AI analysis.",
+      "emergencyAdjacent": true,
+      "needsLocation": "none",
+      "needsDraft": false,
+      "candidateKnowledgeTags": ["emergency_routes"],
+      "evidenceChecklist": [],
+      "clarifyingQuestion": "Are you in danger right now? If yes, call 112 immediately."
+    },
+    {
+      "id": "safety_harassment_stalking",
+      "domain": "safety",
+      "label": "Harassment, stalking or street safety",
+      "definition": "Non-emergency harassment, following, stalking, unwanted sexual comments, obscene calls, voyeurism, or fear for safety while travelling or walking.",
+      "emergencyAdjacent": false,
+      "needsLocation": "optional",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["women_safety", "criminal_law", "women_helpline"],
+      "evidenceChecklist": ["What happened, in your own words, only as much detail as you choose", "Dates and places", "Any messages, call logs or photos you already have", "Whether the person is known to you", "Whether you fear immediate harm (if yes, call 112)"],
+      "clarifyingQuestion": "Is this happening at home with a partner or family member, at work, online, or in a public place?"
+    },
+    {
+      "id": "safety_workplace_harassment",
+      "domain": "safety",
+      "label": "Workplace sexual harassment",
+      "definition": "Unwanted sexual conduct at a workplace, including verbal, physical, written, online or quid-pro-quo conduct, and questions about an Internal Committee or Local Committee route.",
+      "emergencyAdjacent": false,
+      "needsLocation": "optional",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["posh", "women_helpline"],
+      "evidenceChecklist": ["What happened and when (only what you choose to share)", "Workplace type, city and approximate staff size if known", "Whether the conduct continued or involved a threat", "Any written messages or internal complaints", "Whether you want to make a formal complaint now"],
+      "clarifyingQuestion": "Did this happen at your workplace or by a colleague, or somewhere else?"
+    },
+    {
+      "id": "safety_domestic_violence",
+      "domain": "safety",
+      "label": "Domestic violence or abuse at home",
+      "definition": "Physical, emotional, sexual or economic abuse by a spouse, partner or family member, or dowry-related harassment. Immediate danger exits to emergency guidance.",
+      "emergencyAdjacent": false,
+      "needsLocation": "optional",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["domestic_violence", "women_helpline"],
+      "evidenceChecklist": ["What you feel able to share about the abuse and relationship", "Recent incidents and whether violence is escalating", "Whether you have a safe place to go", "Medical records if you sought care", "Immediate danger: call 112"],
+      "clarifyingQuestion": "Is the person who is harming you a current or former partner or a family member you live with or have lived with?"
+    },
+    {
+      "id": "safety_cyber_abuse",
+      "domain": "safety",
+      "label": "Cyber abuse or image-based abuse",
+      "definition": "Online harassment, stalking, threats, fake profiles, morphed images, or threats to share intimate images.",
+      "emergencyAdjacent": false,
+      "needsLocation": "optional",
+      "needsDraft": true,
+      "candidateKnowledgeTags": ["cybercrime", "criminal_law", "women_helpline"],
+      "evidenceChecklist": ["Platform or website involved", "URLs, usernames and screenshots — do not confront the person", "Dates and times", "Whether the person is known to you", "Immediate threat to safety: call 112"],
+      "clarifyingQuestion": "Is the abuse happening through social media, messaging, email, a fake profile, or threats to share images?"
+    },
+    {
+      "id": "safety_travel_checkin",
+      "domain": "safety",
+      "label": "Travel check-in & safety planning",
+      "definition": "Setting up a check-in timer, choosing trusted contacts, planning a safer journey or using an emergency shortcut. No route is labelled safe without scoped evidence.",
+      "emergencyAdjacent": false,
+      "needsLocation": "none",
+      "needsDraft": false,
+      "candidateKnowledgeTags": ["women_helpline", "emergency_routes"],
+      "evidenceChecklist": [],
+      "clarifyingQuestion": "Would you like to set up a check-in timer with a trusted contact, or is there a specific safety concern you want to investigate?"
+    }
+  ]
+}
