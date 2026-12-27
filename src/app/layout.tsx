@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0c0f11",
+  themeColor: "#05070d",
 };
 
 /** Applies saved theme (or system preference) before first paint. */
@@ -29,7 +29,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {/* Ambient midnight aurora — purely decorative, never interactive. */}
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -left-32 -top-44 h-[440px] w-[440px] rounded-full bg-[#8e8bff]/20 blur-[130px]" />
+          <div className="absolute -right-28 top-8 h-[400px] w-[400px] rounded-full bg-[#46d7c5]/14 blur-[130px]" />
+          <div className="absolute -bottom-40 left-1/3 h-[460px] w-[460px] rounded-full bg-[#ff7a45]/10 blur-[140px]" />
+        </div>
+        <div className="relative z-10">{children}</div>
+      </body>
     </html>
   );
 }

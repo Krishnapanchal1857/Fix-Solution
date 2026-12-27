@@ -56,3 +56,119 @@ The interface is an **investigation instrument**, not a website with a chatbot. 
 - No "safe to eat", "unsafe", "FIR filed", "complaint submitted" or rescue guarantee unless backed by the specific state (and these phrases are blocked in relevant outputs).
 - Emergency guidance is reachable in one click from any main surface and needs no session.
 - Demo statement visible without scrolling on initial `/demo` viewport.
+
+## 6. FixSolution 2.0 — glass system, accounts, live canvas and mobile-first shell
+
+### 6.1 Visual language
+
+- **Night (default) and frost (light) themes** built on semantic CSS tokens:
+  midnight/charcoal glass surfaces (`--bg`, `--surface`, `--surface2`,
+  `--surface3`, `--elev`), hairline borders (`--line`, `--line-strong`),
+  frosted highlights, and a fixed aurora backdrop. Primary accents: signal
+  accent for agent action, teal for checked/done, amber for uncertainty and
+  waiting, red reserved for emergency/blocked, violet for staff areas.
+- Reusable classes: `panel`, `card`, `glass-strong`, `glass-soft`, `btn`,
+  `btn-primary`, `btn-ghost`, `btn-danger`, `btn-teal`, `field`, `tag`,
+  `tag-teal`, `tag-amber`, `tag-violet`, `eyebrow`, `display`, `segmented`,
+  `nav-item`, `skip-link`, `thin-scroll`, `canvas-grid`, `canvas-node`,
+  `canvas-connector`. Motion respects `prefers-reduced-motion`.
+
+### 6.2 Workspace shell (responsive, mobile-first)
+
+- **Desktop (≥1024 px):** collapsible left sidebar (expanded 300 px with
+  brand, New investigation, Safety, Demo, staff-only Evaluation/Review, Case
+  memory list, Profile & privacy card, sign-in CTA for guests, storage/AI
+  capability line) or an 80 px icon rail. Collapse state persists in
+  `localStorage`.
+- **Tablet/phone (<1024 px):** sticky top bar with menu button, brand,
+  emergency shortcut, `ThemeToggle` and Sign in / account button. Menu opens a
+  left drawer (same sidebar) with a backdrop; a fixed bottom nav offers Cases
+  (opens drawer), New, Safety 112 and Account/Sign in. Safe-area inset is
+  respected.
+- **Top bar:** breadcrumb "Workspace / <case title>", emergency 112 link
+  (always one click), theme toggle, account chip (`Profile & privacy: <name>`)
+  or Sign in button.
+- **Account & auth:** `AuthPanel` modal provides sign in, create account
+  (display name, email, password ≥10 chars), passwordless magic link for
+  existing accounts and password reset request. In development the console
+  email outbox exposes captured links inside the modal ("Show development
+  outbox"). `SessionChip`/`SiteNav` reflect the live session; signing in,
+  sign-out or guest claim refresh the workspace through a shared session event
+  bus.
+
+### 6.3 Live investigation canvas
+
+- Placed between the case header and the decision dock/timeline column.
+- Eight stages: Intake & consent → Classify issue → Urgency gate → Read
+  evidence → Check sources → Draft & verify → Your approval → Official
+  handoff. Node tones: `done` (teal), `active` (accent, running), `waiting`
+  (amber, needs you), `emergency` (red), `blocked` (red), `idle` (muted).
+- **Derived only from stored data:** stage state comes from persisted case
+  state (`classification`, `urgency`, `evidence`, `legalMatches`,
+  `authorities`, `draft`, `pendingApproval`, `approvals`, `officialChannel`)
+  and recorded `AgentEvent`s. No timers, fake progress or invented steps; the
+  header states "N stored events · derived from the case log only".
+- Clicking a clickable node selects its latest recorded event, syncs the
+  timeline highlight and switches the inspector to the matching tab.
+- Evidence stage is hidden until evidence or a recorded evidence step exists.
+
+### 6.4 Case page & evidence workspace
+
+- Opening/creating a case rewrites the URL to `/cases/<id>`; reloading loads
+  the same case. A missing or foreign case shows "This case isn’t available
+  here" with an explanation that existence is never disclosed, plus actions to
+  start a new investigation / open the workspace / sign in.
+- Inspector Evidence cards keep the authenticated preview route and add
+  **Open with signed link**: the client asks
+  `POST /api/cases/<id>/evidence/<evidenceId>/link` for an HMAC-signed URL
+  (5-minute TTL), then opens it in a new tab. Storage keys never reach the
+  browser; expired/tampered links are refused.
+- Provenance legend stays under the inspector.
+
+### 6.5 Profile panel (account or guest)
+
+- Header: avatar, "Account" or "Guest session", email + verification status +
+  role. Tabs: **Profile**, **Privacy & consents**, **Sessions & security**
+  (accounts), **Delete account / Delete data**.
+- Profile: display name; profile photo upload (client-side square crop +
+  JPEG re-encode, under 200 KB, EXIF stripped) and removal; email verification
+  status with "Resend verification email" (dev outbox link shown when
+  available); preferred language (English/Hindi/Marathi, unvalidated
+  translations labelled); optional phone verification mock (code shown in the
+  panel, masked number stored, raw number never persisted). Guests see an
+  invitation to create an optional account.
+- Privacy & consents: separate off-by-default switches for location sharing,
+  data sharing, research/model improvement, notification categories, and an
+  evidence retention window. Every consent change is appended to the visible
+  consent history (purpose, scope, notice version, timestamp, granted or
+  withdrawn). Policy and terms summaries are expandable.
+- Sessions & security (accounts): active session list with current/other
+  labels, "Sign out all other devices", per-session revoke / "Sign out here",
+  recent security & login history (action, browser, timestamp, truncated IP
+  hash), "Export my data (JSON)" download, and "Sign out on this device".
+- Danger zone: account deletion requires typing the password and confirming;
+  guest deletion removes the whole guest session; both state clearly that the
+  action cannot be undone.
+- On mobile the panel becomes a full-width sheet above the workspace.
+
+### 6.6 RBAC gates
+
+- `/evaluation` and `/review` render `AccessGate` for guests and non-staff
+  accounts: staff-area tag, explanation of `REVIEWER_EMAILS`/`ADMIN_EMAILS`,
+  current role when signed in, Sign in (opens `AuthPanel`, then
+  `router.refresh()`) and Back to workspace.
+- Staff accounts see the glass-styled dashboard/review queue directly using
+  their session cookie; the legacy reviewer-token unlock form remains only for
+  token-only deployments.
+
+### 6.7 2.0 QA checklist
+
+- 390 px viewport: workspace, drawer, bottom nav, profile sheet, auth dialog,
+  gates, safety and demo pages have no horizontal page overflow.
+- Every interactive icon has an accessible name; dialogs are labelled and
+  close on Escape/backdrop click.
+- Canvas never displays an event that is not stored; stage counts are visible.
+- Phone mock UI never shows the raw number in the panel (tests assert the
+  dialog does not contain `+919876543210`).
+- No page uses a blanket "Verified" label; profile photo privacy, consent
+  history and deletion consequences are stated before acting.

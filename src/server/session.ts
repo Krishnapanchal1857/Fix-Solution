@@ -61,10 +61,16 @@ export function sessionCookieOptions(config: AppConfig) {
   };
 }
 
-/** Public projection of the signed-in guest. Never includes hashes or raw phone numbers. */
+/** Public projection of the signed-in user. Never includes hashes or raw phone numbers. */
 export function publicUser(user: UserRecord) {
   return {
-    displayName: user.displayName,
+    displayName: user.name === "Guest" && user.isGuest ? null : user.name,
+    email: user.email,
+    emailVerified: user.emailVerified,
+    image: user.image,
+    role: user.role,
+    preferredLanguage: user.preferredLanguage,
+    isGuest: user.isGuest,
     phoneVerified: Boolean(user.phoneVerifiedAt),
     phoneMasked: user.phoneVerifiedAt ? user.phoneMasked : null,
     createdAt: user.createdAt,

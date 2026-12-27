@@ -243,7 +243,7 @@ export function DemoApp() {
 
   if (!activeScenario) {
     return (
-      <div className="min-h-screen bg-bg">
+      <div className="min-h-screen">
         <a href="#demo-main" className="skip-link">Skip to main content</a>
         <SiteNav />
         {banner}
@@ -340,7 +340,7 @@ export function DemoApp() {
   const scenario = activeScenario;
 
   return (
-    <div className="min-h-screen bg-bg">
+    <div className="min-h-screen">
       <a href="#demo-main" className="skip-link">Skip to main content</a>
       <SiteNav />
       {banner}

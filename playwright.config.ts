@@ -2,7 +2,8 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 45000,
+  // Generous per-test budget: `next dev` compiles routes on first request under parallel workers.
+  timeout: 75000,
   fullyParallel: false,
   retries: 0,
   use: {

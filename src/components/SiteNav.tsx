@@ -2,54 +2,105 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldAlert } from "lucide-react";
+import { Activity, FlaskConical, Layers, ListChecks, ShieldAlert, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandLink } from "./Brand";
+import { SessionChip } from "./SessionChip";
 import { ThemeToggle } from "./ThemeToggle";
+import { useSessionData } from "@/lib/session-store";
 
-const LINKS = [
-  { href: "/workspace", label: "Workspace" },
-  { href: "/demo", label: "Demo" },
-  { href: "/safety", label: "Safety" },
-  { href: "/evaluation", label: "Evaluation" },
-  { href: "/review", label: "Review" },
+const BASE_LINKS = [
+  { href: "/workspace", label: "Workspace", Icon: Layers },
+  { href: "/demo", label: "Demo", Icon: FlaskConical },
+  { href: "/safety", label: "Safety", Icon: ShieldAlert },
 ] as const;
 
-/** Top navigation for the secondary surfaces (demo, safety, evaluation, review). */
+const STAFF_LINKS = [
+  { href: "/evaluation", label: "Evaluation", Icon: Activity },
+  { href: "/review", label: "Review", Icon: ListChecks },
+] as const;
+
+const MOBILE_LINKS = [
+  { href: "/workspace", label: "Workspace", Icon: Layers },
+  { href: "/demo", label: "Demo", Icon: FlaskConical },
+  { href: "/safety", label: "Safety", Icon: ShieldAlert },
+] as const;
+
+/** Glass top bar + mobile tab bar for the secondary surfaces (demo, safety, evaluation, review). */
 export function SiteNav({ emergencyHref = "/safety#emergency" }: { emergencyHref?: string }) {
   const pathname = usePathname();
+  const { session } = useSessionData();
+  const staff = session?.auth.role === "reviewer" || session?.auth.role === "admin";
+  const links = staff ? [...BASE_LINKS, ...STAFF_LINKS] : [...BASE_LINKS];
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-6">
-        <BrandLink />
-        <nav aria-label="Primary" className="ml-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
-          {LINKS.map((item) => {
-            const active = pathname === item.href;
+    <>
+      <header className="sticky top-0 z-40 border-b border-line bg-bg/55 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
+          <BrandLink />
+          <nav aria-label="Primary" className="ml-2 hidden min-w-0 flex-1 items-center gap-1 md:flex">
+            {links.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn("nav-item min-h-9 px-3 py-1.5 text-[13px]", active && "is-active")}
+                >
+                  <item.Icon aria-hidden size={15} />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <span className="flex-1 md:hidden" />
+          <Link
+            href={emergencyHref}
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-red/45 bg-[var(--red-soft)] px-2.5 text-[12.5px] font-semibold text-red transition-colors hover:border-red"
+          >
+            <ShieldAlert aria-hidden size={14} />
+            <span className="hidden sm:inline">Emergency · 112</span>
+            <span className="sm:hidden">112</span>
+          </Link>
+          <ThemeToggle />
+          <SessionChip />
+        </div>
+      </header>
+
+      {/* Mobile tab bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/75 backdrop-blur-xl md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <div className="mx-auto grid max-w-[560px] grid-cols-4">
+          {MOBILE_LINKS.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "min-h-9 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition-colors sm:px-3",
-                  active ? "bg-surface2 text-ink" : "text-muted hover:text-ink",
+                  "flex min-h-[58px] flex-col items-center justify-center gap-1 text-[10.5px] font-semibold transition-colors",
+                  active ? "text-accent" : "text-muted hover:text-ink",
                 )}
               >
+                <item.Icon aria-hidden size={18} />
                 {item.label}
               </Link>
             );
           })}
-        </nav>
-        <Link
-          href={emergencyHref}
-          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-red/45 bg-[var(--red-soft)] px-2.5 text-[12.5px] font-semibold text-red"
-        >
-          <ShieldAlert aria-hidden size={14} />
-          <span className="hidden sm:inline">Emergency · 112</span>
-          <span className="sm:hidden">112</span>
-        </Link>
-        <ThemeToggle />
-      </div>
-    </header>
+          <Link
+            href="/workspace?profile=1"
+            className="flex min-h-[58px] flex-col items-center justify-center gap-1 text-[10.5px] font-semibold text-muted transition-colors hover:text-ink"
+          >
+            <UserRound aria-hidden size={18} />
+            Profile
+          </Link>
+        </div>
+      </nav>
+    </>
   );
 }

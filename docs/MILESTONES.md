@@ -28,7 +28,32 @@ Greenfield repository. Milestones follow the ten areas in the master blueprint, 
 
 ## External dependencies recorded as unavailable
 
-- PostgreSQL server / Docker daemon: not available in the build environment. Prisma schema and adapter are supplied; runtime verification against a live database remains open.
+- Live Neon PostgreSQL: no credentials (`DATABASE_URL`/`DIRECT_URL`/`NEON_*`) or `neonctl` in the build environment, and `vercel whoami` returned not logged in. Migrations, pooled/direct URL split and backup/restore were verified against local Docker PostgreSQL 16 instead (see 2.0 below). Remaining step: apply `prisma migrate deploy` on Neon with real credentials.
 - `GEMINI_API_KEY`: absent. Gemini planner/perception code paths cannot be live-tested; fixture and local-policy paths are tested. A fake-client test covers request validation and failure handling.
 - SMS/OTP, live geocoding, S3, official complaint submission: no credentials/integration. Ports, mocks or handoffs are labelled explicitly; `.env` enables the non-production `SMS_PROVIDER=mock` phone check for local/E2E testing (refused in production, raw number never stored).
 - Qualified legal, food-safety and women's-safety reviewers: not available. Registry records remain unreviewed and the UI states that.
+- Real SMTP delivery: no provider credentials. Verification/reset/magic-link emails were verified via the development console outbox (`EMAIL_PROVIDER=console`, `/api/dev/outbox`); `nodemailer` SMTP transport is implemented but not live-tested.
+
+## FixSolution 2.0 (auth, Neon migration, glass UI, autonomous-agent workspace)
+
+| Milestone | Scope | Acceptance evidence | Status |
+|---|---|---|---|
+| 2.0-M1 Audit & diagnosis | Reproduce workspace boot failure, environment and dependency audit, backup of corrupted `.env` | Root cause fixed: `STORAGE_MODE=postgres` with local Docker Postgres; workspace boot smoke clean | Completed |
+| 2.0-M2 Neon-ready PostgreSQL | Durable Postgres store (`store-prisma.ts`), migrations `init` + `accounts_profiles`, pooled/direct URLs, backup/restore scripts, restore drill | `prisma migrate deploy` applied to local Postgres 16; v1→v2 upgrade test passed; `db:backup` + `db:restore` drill to scratch DB matched live cases digest `04e973a8ebcf9e323461b1412e5af39d`; live Neon still blocked on credentials | Completed (local) / Neon pending credentials |
+| 2.0-M3 Auth, accounts & profiles | Better Auth email/password, verification, reset, magic link, guest claim, avatar, preferences, granular consents, sessions, login history, export, delete account/guest data | `npm run accounts:verify` 42/42 checks against live Postgres; `e2e/account.spec.ts` UI journeys; unit suites | Completed |
+| 2.0-M4 Glass design system & navigation | Midnight/charcoal glass tokens + light frost theme, aurora background, `ThemeToggle`, `SiteNav`, `SessionChip`, `AuthPanel`, reset pages | `npm run lint`, `npm run typecheck` clean; E2E smoke + mobile overflow checks | Completed |
+| 2.0-M5 Studio & live canvas | `InvestigationCanvas` derived only from stored `AgentEvent`s/case state; click selects latest event | `e2e/journeys.spec.ts` canvas tone assertions (waiting/done/emergency) | Completed |
+| 2.0-M6 Evidence & persistent case pages | Signed 5-minute evidence links (`evidence-links.ts`, `/link` route, `?token=` download), `/cases/[id]` deep-linkable page, not-found state | `e2e/account.spec.ts` reload + foreign-context 404 test; `e2e/smoke.spec.ts` unknown case | Completed |
+| 2.0-M7 RBAC evaluation/review center | Server-side `getPageViewer`/`isStaffViewer`, `AccessGate`, staff account access for `/evaluation` and `/review`, legacy token fallback retained | `e2e/journeys.spec.ts` staff dashboard + queue; `e2e/smoke.spec.ts` guest gates; `accounts:verify` 403 for normal user | Completed |
+| 2.0-M8 Responsive mobile | Mobile drawer + bottom nav, sheet-style profile/auth dialogs, single-column workspace, no horizontal overflow | `e2e/mobile.spec.ts` (390×844 overflow + navigation checks) | Completed |
+| 2.0-M9 Security/privacy/a11y | CSRF/trusted origins, rate limits, upload magic-byte validation, private storage, redacted logs, hashed IPs, prompt-injection guard, no training on private/safety data, skip links/dialog labelling | `accounts:verify` cross-origin 403 + ownership isolation; `tests/unit/security-origin.test.ts`, `uploads.test.ts`; lint a11y rules | Completed |
+| 2.0-M10 Integration & regression | Lint, typecheck, unit/integration, Playwright E2E, production build, docs | `npm run lint` clean, `npm run typecheck` clean, `npm test` 14 files / 112 tests passed, Playwright suite passed against dev server, `npm run build` passed | Completed |
+
+### 2.0 delivery sequence
+
+1. Audit root cause of the workspace loading failure; repair local environment.
+2. Move durable storage to PostgreSQL (local Docker) with Neon-compatible schema, migrations and backup/restore.
+3. Add Better Auth accounts, guest claim, profile bundle, consents, sessions, export, deletion.
+4. Layer server-side RBAC for evaluation/review, then redesign UI with the glass design system.
+5. Ship the live canvas, signed evidence links and persistent `/cases/[id]` pages.
+6. Make workspace, profile, auth, gates and safety mobile-first; run lint/typecheck/unit/E2E/build.

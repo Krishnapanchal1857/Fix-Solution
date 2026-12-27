@@ -9,13 +9,92 @@ import type {
 } from "@/domain/schemas";
 import { summarizeCase } from "@/domain/state";
 
+export type AppRole = "user" | "reviewer" | "admin";
+
+export const GUEST_EMAIL_DOMAIN = "guest.fixsolution.invalid";
+
+/** Deterministic placeholder address for a guest row (never mailable). */
+export function guestEmailFor(userId: string): string {
+  return `guest+${userId.toLowerCase()}@${GUEST_EMAIL_DOMAIN}`;
+}
+
+export function isGuestUserId(userId: string): boolean {
+  return /^usr_[a-f0-9]{24}$/.test(userId);
+}
+
+export function isGuestEmail(email: string | null | undefined): boolean {
+  return Boolean(email && email.toLowerCase().endsWith(`@${GUEST_EMAIL_DOMAIN}`));
+}
+
+export function coerceRole(value: unknown): AppRole {
+  return value === "admin" || value === "reviewer" ? value : "user";
+}
+
 export interface UserRecord {
   id: string;
-  displayName: string | null;
+  /** Account display name; guests default to "Guest" until they choose one. */
+  name: string;
+  email: string | null;
+  emailVerified: boolean;
+  image: string | null;
+  role: AppRole;
+  preferredLanguage: string;
+  /** True for legacy cookie guests, false for Better Auth accounts. */
+  isGuest: boolean;
   phoneHash: string | null;
   phoneVerifiedAt: string | null;
   phoneMasked: string | null;
   createdAt: string;
+}
+
+export interface UserPatch {
+  name?: string | null;
+  image?: string | null;
+  preferredLanguage?: string;
+  phoneHash?: string | null;
+  phoneVerifiedAt?: string | null;
+  phoneMasked?: string | null;
+}
+
+export interface ProfilePreferences {
+  theme: string;
+  language: string;
+  shareLocation: boolean;
+  dataSharing: boolean;
+  researchModelImprovement: boolean;
+  evidenceRetentionDays: number;
+  notifications: {
+    emailUpdates: boolean;
+    followUpReminders: boolean;
+    productUpdates: boolean;
+  };
+}
+
+export interface ProfilePreferencesPatch {
+  theme?: string;
+  language?: string;
+  shareLocation?: boolean;
+  dataSharing?: boolean;
+  researchModelImprovement?: boolean;
+  evidenceRetentionDays?: number;
+  notifications?: Partial<ProfilePreferences["notifications"]>;
+}
+
+export interface ConsentHistoryEntry {
+  id: string;
+  caseId: string | null;
+  purpose: string;
+  granted: boolean;
+  noticeVersion: string;
+  recordedAt: string;
+  scope: "account" | "case";
+}
+
+export interface LoginHistoryEntry {
+  at: string;
+  action: string;
+  userAgent: string | null;
+  ipHash: string | null;
 }
 
 export interface AuditInput {
@@ -71,18 +150,21 @@ export interface RunFinishInfo {
 export interface CaseStore {
   readonly kind: "memory" | "postgres";
 
-  /* Users (guest sessions) */
+  /* Users (guest sessions and account profiles) */
   ensureUser(userId: string, now?: Date): Promise<UserRecord>;
   getUser(userId: string): Promise<UserRecord | null>;
-  updateUser(
+  updateUser(userId: string, patch: UserPatch): Promise<UserRecord | null>;
+
+  /* Profile preferences, consents and security history */
+  getPreferences(userId: string): Promise<ProfilePreferences>;
+  updatePreferences(userId: string, patch: ProfilePreferencesPatch): Promise<ProfilePreferences>;
+  recordUserConsent(
     userId: string,
-    patch: {
-      displayName?: string | null;
-      phoneHash?: string | null;
-      phoneVerifiedAt?: string | null;
-      phoneMasked?: string | null;
-    },
-  ): Promise<UserRecord | null>;
+    input: { purpose: string; granted: boolean; noticeVersion: string; recordedAt?: string },
+  ): Promise<ConsentHistoryEntry>;
+  listConsentHistory(userId: string): Promise<ConsentHistoryEntry[]>;
+  claimGuestData(guestId: string, accountId: string): Promise<{ casesMoved: number }>;
+  listLoginHistory(userId: string, limit?: number): Promise<LoginHistoryEntry[]>;
 
   /* Cases */
   createCase(ownerId: string, state: CaseState, consents: ConsentRecord[]): Promise<void>;
@@ -106,12 +188,12 @@ export interface CaseStore {
   updateReviewItem(id: string, patch: ReviewUpdate): Promise<ReviewItem | null>;
 
   /* Audit trail (internal references only) */
-  recordAudit(input: AuditInput): Promise<void>
+  recordAudit(input: AuditInput): Promise<void>;
 
   /**
-   * Withdraw-all / account deletion for a guest session: removes every case
-   * owned by the user (with its events, runs, approvals, consents and evidence
-   * metadata rows via cascade) and the user row itself.
+   * Withdraw-all / account deletion: removes every case owned by the user
+   * (with its events, runs, approvals, consents and evidence metadata rows via
+   * cascade) and the user row itself, including account sessions if present.
    */
   deleteAllUserData(userId: string): Promise<{ casesDeleted: number }>;
 }

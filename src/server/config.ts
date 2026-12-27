@@ -9,19 +9,34 @@ const boolFromEnv = (defaultValue: boolean) =>
     return value === "true" || value === "1";
   }, z.boolean());
 
+const optionalString = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().optional(),
+);
+
+function emailList(value: unknown): string[] {
+  if (typeof value !== "string") return [];
+  return value
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter((item) => item.length > 0 && item.includes("@"));
+}
+
 const rawEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_ORIGIN: z.string().url().default("http://localhost:3000"),
   STORAGE_MODE: z.enum(["postgres", "memory"]).optional(),
   ALLOW_EPHEMERAL_STORAGE: boolFromEnv(false),
-  DATABASE_URL: z.string().min(1).optional(),
+  DATABASE_URL: optionalString,
+  // Direct (non-pooled) connection used by Prisma Migrate. Optional locally.
+  DIRECT_URL: optionalString,
   EVIDENCE_DIR: z.string().default("var/evidence"),
   EVIDENCE_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
   CASE_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
   SAFETY_CASE_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(7),
-  SESSION_SECRET: z.string().optional(),
-  REVIEWER_TOKEN: z.string().optional(),
-  GEMINI_API_KEY: z.string().optional(),
+  SESSION_SECRET: optionalString,
+  REVIEWER_TOKEN: optionalString,
+  GEMINI_API_KEY: optionalString,
   AGENT_PLANNER_MODE: z.enum(["local", "gemini"]).default("local"),
   GEMINI_PLANNER_MODEL: z.string().default("gemini-2.5-flash"),
   GEMINI_PERCEPTION_MODEL: z.string().default("gemini-2.5-flash"),
@@ -31,7 +46,27 @@ const rawEnvSchema = z.object({
   AGENT_MAX_STEPS: z.coerce.number().int().min(4).max(60).default(20),
   AGENT_MAX_LLM_CALLS: z.coerce.number().int().min(1).max(40).default(12),
   SMS_PROVIDER: z.enum(["disabled", "mock"]).default("disabled"),
+
+  // ── Accounts (Better Auth) ────────────────────────────────────────────────
+  BETTER_AUTH_SECRET: optionalString,
+  BETTER_AUTH_URL: optionalString,
+  AUTH_REQUIRE_EMAIL_VERIFICATION: boolFromEnv(false),
+  // Comma-separated emails granted reviewer/admin roles at account creation.
+  REVIEWER_EMAILS: z.string().optional(),
+  ADMIN_EMAILS: z.string().optional(),
+
+  // ── Transactional email (verification, magic link, password reset) ───────
+  // console = non-production development outbox; smtp = real delivery.
+  EMAIL_PROVIDER: z.enum(["console", "smtp"]).optional(),
+  EMAIL_FROM: z.string().default("FixSolution <no-reply@fixsolution.local>"),
+  SMTP_HOST: optionalString,
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_SECURE: boolFromEnv(false),
+  SMTP_USER: optionalString,
+  SMTP_PASSWORD: optionalString,
 });
+
+export type AppRole = "user" | "reviewer" | "admin";
 
 export interface AppConfig {
   nodeEnv: "development" | "test" | "production";
@@ -40,6 +75,7 @@ export interface AppConfig {
   storageMode: "postgres" | "memory";
   allowEphemeralStorage: boolean;
   databaseUrl?: string;
+  directUrl?: string;
   evidenceDir: string;
   evidenceRetentionDays: number;
   caseRetentionDays: number;
@@ -60,6 +96,21 @@ export interface AppConfig {
   maxAgentSteps: number;
   maxPlannerCalls: number;
   smsProvider: "disabled" | "mock";
+  betterAuthSecret: string;
+  betterAuthSecretIsFallback: boolean;
+  betterAuthUrl: string;
+  requireEmailVerification: boolean;
+  adminEmails: string[];
+  reviewerEmails: string[];
+  emailProvider: "console" | "smtp";
+  emailFrom: string;
+  smtp: {
+    host?: string;
+    port: number;
+    secure: boolean;
+    user?: string;
+    password?: string;
+  };
 }
 
 const DEV_FALLBACK_SECRET = "fixsolution-development-only-secret-do-not-use-in-production";
@@ -77,14 +128,21 @@ export function getConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const storageMode = e.STORAGE_MODE ?? (isProduction ? "postgres" : "memory");
   const sessionSecretIsFallback = !e.SESSION_SECRET;
   const sessionSecret = e.SESSION_SECRET || DEV_FALLBACK_SECRET;
+  const betterAuthSecretIsFallback = !e.BETTER_AUTH_SECRET;
+  // In non-production the auth secret falls back to a value derived from the
+  // session secret; production refuses to start without an explicit secret.
+  const betterAuthSecret = e.BETTER_AUTH_SECRET || `fallback:${sessionSecret}`;
+  const emailProvider = e.EMAIL_PROVIDER ?? (isProduction ? "smtp" : "console");
+  const appOrigin = e.APP_ORIGIN.replace(/\/$/, "");
 
   return {
     nodeEnv: e.NODE_ENV,
     isProduction,
-    appOrigin: e.APP_ORIGIN.replace(/\/$/, ""),
+    appOrigin,
     storageMode,
     allowEphemeralStorage: e.ALLOW_EPHEMERAL_STORAGE,
     databaseUrl: e.DATABASE_URL,
+    directUrl: e.DIRECT_URL,
     evidenceDir: path.resolve(/* turbopackIgnore: true */ process.cwd(), e.EVIDENCE_DIR),
     evidenceRetentionDays: e.EVIDENCE_RETENTION_DAYS,
     caseRetentionDays: e.CASE_RETENTION_DAYS,
@@ -105,7 +163,30 @@ export function getConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     maxAgentSteps: e.AGENT_MAX_STEPS,
     maxPlannerCalls: e.AGENT_MAX_LLM_CALLS,
     smsProvider: e.SMS_PROVIDER,
+    betterAuthSecret,
+    betterAuthSecretIsFallback,
+    betterAuthUrl: (e.BETTER_AUTH_URL || appOrigin).replace(/\/$/, ""),
+    requireEmailVerification: e.AUTH_REQUIRE_EMAIL_VERIFICATION,
+    adminEmails: emailList(e.ADMIN_EMAILS),
+    reviewerEmails: emailList(e.REVIEWER_EMAILS),
+    emailProvider,
+    emailFrom: e.EMAIL_FROM,
+    smtp: {
+      host: e.SMTP_HOST,
+      port: e.SMTP_PORT,
+      secure: e.SMTP_SECURE || e.SMTP_PORT === 465,
+      user: e.SMTP_USER,
+      password: e.SMTP_PASSWORD,
+    },
   };
+}
+
+/** Role granted to a new account based on operator-managed email allowlists. */
+export function roleForEmail(config: AppConfig, email: string): AppRole {
+  const normalized = email.trim().toLowerCase();
+  if (config.adminEmails.includes(normalized)) return "admin";
+  if (config.reviewerEmails.includes(normalized)) return "reviewer";
+  return "user";
 }
 
 /** Throws when a production deployment is missing required secrets or a real store. */
@@ -113,6 +194,12 @@ export function assertProductionSafety(config: AppConfig): void {
   if (!config.isProduction) return;
   if (config.sessionSecretIsFallback || config.sessionSecret.length < 32) {
     throw new Error("SESSION_SECRET must be set to at least 32 characters in production.");
+  }
+  if (config.betterAuthSecretIsFallback || config.betterAuthSecret.length < 32) {
+    throw new Error("BETTER_AUTH_SECRET must be set to at least 32 characters in production.");
+  }
+  if (config.emailProvider === "console") {
+    throw new Error("EMAIL_PROVIDER=console is a non-production development outbox; use smtp in production.");
   }
   if (config.storageMode === "postgres" && !config.databaseUrl) {
     throw new Error("DATABASE_URL is required when STORAGE_MODE=postgres.");

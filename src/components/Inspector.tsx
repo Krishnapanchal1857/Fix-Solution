@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
@@ -8,10 +9,14 @@ import {
   ExternalLink,
   FileText,
   Info,
+  Link2,
+  LoaderCircle,
   MapPin,
   ScanText,
   ShieldAlert,
 } from "lucide-react";
+import { apiFetch } from "@/lib/client";
+import type { EvidenceLinkResponse } from "@/lib/api-types";
 import {
   PROVENANCE_LABEL,
   SOURCE_STATUS_LABEL,
@@ -76,6 +81,53 @@ function statusTagClass(status: SourceStatus): string {
 }
 
 /* ── Evidence ─────────────────────────────────────────────────────────────── */
+
+/**
+ * Mints a short-lived HMAC-signed URL from the owner-only link endpoint and
+ * opens it. Raw storage keys never reach the browser; links expire in 5 min.
+ */
+function SignedEvidenceLink({ caseId, itemId }: { caseId: string; itemId: string }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [expiresMinutes, setExpiresMinutes] = useState<number | null>(null);
+
+  async function open() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await apiFetch<EvidenceLinkResponse>(
+        `/api/cases/${encodeURIComponent(caseId)}/evidence/${encodeURIComponent(itemId)}/link`,
+        { method: "POST", body: "{}" },
+      );
+      const seconds = Math.max(1, Math.round((new Date(res.expiresAt).getTime() - Date.now()) / 1000));
+      setExpiresMinutes(Math.max(1, Math.round(seconds / 60)));
+      window.open(res.url, "_blank", "noopener,noreferrer");
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "The signed link could not be created.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface/40 px-3 py-2.5">
+      <button type="button" className="btn btn-sm" onClick={() => void open()} disabled={busy} data-testid={`evidence-link-${itemId}`}>
+        {busy ? <LoaderCircle aria-hidden size={13} className="animate-spin" /> : <Link2 aria-hidden size={13} />}
+        {busy ? "Signing…" : "Open with signed link"}
+      </button>
+      <span className="min-w-0 flex-1 font-mono text-[10.5px] leading-relaxed text-muted">
+        {expiresMinutes !== null
+          ? `Signed link opened · expires in ~${expiresMinutes} min · private file, not public storage`
+          : "Signed, expiring 5-minute URL — private file, not public storage."}
+      </span>
+      {err && (
+        <span role="alert" className="w-full text-[12px] leading-relaxed text-amber">
+          {err}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function EvidenceCard({ item, state, mode }: { item: EvidenceItem; state: CaseState; mode: "live" | "demo" }) {
   const src = item.previewDataUrl ?? (mode === "live" ? `/api/cases/${state.id}/evidence/${item.id}` : null);
@@ -223,6 +275,8 @@ function EvidenceCard({ item, state, mode }: { item: EvidenceItem; state: CaseSt
           This attachment was not analyzed. Image perception is not configured in this environment, or the file could not be read. Type the relevant text in the workspace instead.
         </p>
       )}
+
+      {mode === "live" && !item.previewDataUrl && <SignedEvidenceLink caseId={state.id} itemId={item.id} />}
     </article>
   );
 }

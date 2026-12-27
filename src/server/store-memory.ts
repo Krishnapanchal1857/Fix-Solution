@@ -8,15 +8,21 @@ import type {
   ReviewItem,
 } from "@/domain/schemas";
 import { newId, summarizeCase } from "@/domain/state";
-import type {
-  ApprovalRow,
-  AuditInput,
-  CaseStore,
-  NewReviewItemInput,
-  ReviewUpdate,
-  RunFinishInfo,
-  RunInfo,
-  UserRecord,
+import {
+  isGuestUserId,
+  type ApprovalRow,
+  type AuditInput,
+  type CaseStore,
+  type ConsentHistoryEntry,
+  type LoginHistoryEntry,
+  type NewReviewItemInput,
+  type ProfilePreferences,
+  type ProfilePreferencesPatch,
+  type ReviewUpdate,
+  type RunFinishInfo,
+  type RunInfo,
+  type UserPatch,
+  type UserRecord,
 } from "./store";
 
 interface StoredCase {
@@ -34,17 +40,33 @@ interface StoredRun {
   finished?: RunFinishInfo & { finishedAt: string };
 }
 
+type StoredConsent = ConsentHistoryEntry & { userId?: string };
+
+const DEFAULT_PREFERENCES: ProfilePreferences = {
+  theme: "dark",
+  language: "en",
+  shareLocation: false,
+  dataSharing: false,
+  researchModelImprovement: false,
+  evidenceRetentionDays: 30,
+  notifications: { emailUpdates: true, followUpReminders: true, productUpdates: false },
+};
+
 /**
  * Ephemeral in-process store. Explicitly selected for development/tests via
  * STORAGE_MODE=memory. Data is lost on restart and is not shared between instances.
+ * Account sign-in (Better Auth) requires PostgreSQL; this adapter serves guest
+ * sessions and unit tests.
  */
 export class MemoryCaseStore implements CaseStore {
   readonly kind = "memory" as const;
   private readonly users = new Map<string, UserRecord>();
+  private readonly preferences = new Map<string, ProfilePreferences>();
   private readonly cases = new Map<string, StoredCase>();
   private readonly reviewItems = new Map<string, ReviewItem>();
   private readonly runs = new Map<string, StoredRun>();
   private readonly audits: Array<AuditInput & { at: string }> = [];
+  private readonly consents: StoredConsent[] = [];
   private nowFn: () => Date;
 
   constructor(options: { now?: () => Date } = {}) {
@@ -57,7 +79,13 @@ export class MemoryCaseStore implements CaseStore {
     if (existing) return { ...existing };
     const created: UserRecord = {
       id: userId,
-      displayName: null,
+      name: "Guest",
+      email: null,
+      emailVerified: false,
+      image: null,
+      role: "user",
+      preferredLanguage: "en",
+      isGuest: isGuestUserId(userId),
       phoneHash: null,
       phoneVerifiedAt: null,
       phoneMasked: null,
@@ -72,28 +100,128 @@ export class MemoryCaseStore implements CaseStore {
     return user ? { ...user } : null;
   }
 
-  async updateUser(
-    userId: string,
-    patch: {
-      displayName?: string | null;
-      phoneHash?: string | null;
-      phoneVerifiedAt?: string | null;
-      phoneMasked?: string | null;
-    },
-  ): Promise<UserRecord | null> {
+  async updateUser(userId: string, patch: UserPatch): Promise<UserRecord | null> {
     const user = this.users.get(userId);
     if (!user) return null;
-    if (patch.displayName !== undefined) user.displayName = patch.displayName;
+    if (patch.name !== undefined) user.name = patch.name?.trim() ? patch.name.trim().slice(0, 60) : "Guest";
+    if (patch.image !== undefined) user.image = patch.image;
+    if (patch.preferredLanguage !== undefined) user.preferredLanguage = patch.preferredLanguage;
     if (patch.phoneHash !== undefined) user.phoneHash = patch.phoneHash;
     if (patch.phoneVerifiedAt !== undefined) user.phoneVerifiedAt = patch.phoneVerifiedAt;
     if (patch.phoneMasked !== undefined) user.phoneMasked = patch.phoneMasked;
     return { ...user };
   }
 
+  /* Preferences / consents / security history */
+  private prefsFor(userId: string): ProfilePreferences {
+    const existing = this.preferences.get(userId);
+    if (existing) return existing;
+    const user = this.users.get(userId);
+    const created: ProfilePreferences = {
+      ...DEFAULT_PREFERENCES,
+      language: user?.preferredLanguage ?? "en",
+      notifications: { ...DEFAULT_PREFERENCES.notifications },
+    };
+    this.preferences.set(userId, created);
+    return created;
+  }
+
+  async getPreferences(userId: string): Promise<ProfilePreferences> {
+    const prefs = this.prefsFor(userId);
+    return { ...prefs, notifications: { ...prefs.notifications } };
+  }
+
+  async updatePreferences(userId: string, patch: ProfilePreferencesPatch): Promise<ProfilePreferences> {
+    const prefs = this.prefsFor(userId);
+    if (patch.theme !== undefined) prefs.theme = patch.theme;
+    if (patch.language !== undefined) {
+      prefs.language = patch.language;
+      const user = this.users.get(userId);
+      if (user) user.preferredLanguage = patch.language;
+    }
+    if (patch.shareLocation !== undefined) prefs.shareLocation = patch.shareLocation;
+    if (patch.dataSharing !== undefined) prefs.dataSharing = patch.dataSharing;
+    if (patch.researchModelImprovement !== undefined) prefs.researchModelImprovement = patch.researchModelImprovement;
+    if (patch.evidenceRetentionDays !== undefined) prefs.evidenceRetentionDays = patch.evidenceRetentionDays;
+    if (patch.notifications) prefs.notifications = { ...prefs.notifications, ...patch.notifications };
+    return { ...prefs, notifications: { ...prefs.notifications } };
+  }
+
+  async recordUserConsent(
+    userId: string,
+    input: { purpose: string; granted: boolean; noticeVersion: string; recordedAt?: string },
+  ): Promise<ConsentHistoryEntry> {
+    const entry: ConsentHistoryEntry = {
+      id: newId("cns"),
+      caseId: null,
+      purpose: input.purpose,
+      granted: input.granted,
+      noticeVersion: input.noticeVersion,
+      recordedAt: input.recordedAt ?? this.nowFn().toISOString(),
+      scope: "account",
+    };
+    this.consents.push({ ...entry, userId });
+    return entry;
+  }
+
+  async listConsentHistory(userId: string): Promise<ConsentHistoryEntry[]> {
+    return this.consents
+      .filter((entry) => {
+        if (entry.scope === "account") return entry.userId === userId;
+        const stored = entry.caseId ? this.cases.get(entry.caseId) : undefined;
+        return Boolean(stored && stored.ownerId === userId);
+      })
+      .map((entry) => ({ ...entry }))
+      .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
+  }
+
+  async claimGuestData(guestId: string, accountId: string): Promise<{ casesMoved: number }> {
+    if (guestId === accountId) return { casesMoved: 0 };
+    let casesMoved = 0;
+    for (const entry of this.cases.values()) {
+      if (entry.ownerId !== guestId) continue;
+      entry.ownerId = accountId;
+      casesMoved += 1;
+    }
+    for (const entry of this.consents) {
+      if (entry.userId === guestId) entry.userId = accountId;
+    }
+    const guest = this.users.get(guestId);
+    if (guest) {
+      await this.ensureUser(accountId, new Date(guest.createdAt));
+      this.users.delete(guestId);
+    }
+    return { casesMoved };
+  }
+
+  async listLoginHistory(userId: string, limit = 15): Promise<LoginHistoryEntry[]> {
+    return this.audits
+      .filter((a) => a.actorRef === userId && a.action === "auth.login")
+      .slice(-limit)
+      .reverse()
+      .map((a) => ({
+        at: a.at,
+        action: a.action,
+        userAgent: typeof a.metadata?.userAgent === "string" ? a.metadata.userAgent : null,
+        ipHash: typeof a.metadata?.ipHash === "string" ? a.metadata.ipHash : null,
+      }));
+  }
+
   /* Cases */
-  async createCase(ownerId: string, state: CaseState, _consents: ConsentRecord[]): Promise<void> {
+  async createCase(ownerId: string, state: CaseState, consents: ConsentRecord[]): Promise<void> {
     if (this.cases.has(state.id)) throw new Error(`Case ${state.id} already exists.`);
     this.cases.set(state.id, { ownerId, state: structuredClone(state), events: [] });
+    for (const consent of consents) {
+      this.consents.push({
+        id: newId("cns"),
+        caseId: state.id,
+        purpose: consent.purpose,
+        granted: consent.granted,
+        noticeVersion: consent.noticeVersion,
+        recordedAt: consent.recordedAt,
+        scope: "case",
+      });
+    }
   }
 
   async getCase(ownerId: string, caseId: string): Promise<CaseRecord | null> {
@@ -133,8 +261,18 @@ export class MemoryCaseStore implements CaseStore {
     return true;
   }
 
-  async recordConsent(_ownerId: string, _caseId: string, _consent: ConsentRecord): Promise<void> {
-    /* Consent records live inside the case state document in the memory adapter. */
+  async recordConsent(ownerId: string, caseId: string, consent: ConsentRecord): Promise<void> {
+    const entry = this.cases.get(caseId);
+    if (!entry || entry.ownerId !== ownerId) return;
+    this.consents.push({
+      id: newId("cns"),
+      caseId,
+      purpose: consent.purpose,
+      granted: consent.granted,
+      noticeVersion: consent.noticeVersion,
+      recordedAt: consent.recordedAt,
+      scope: "case",
+    });
   }
 
   async recordApproval(_ownerId: string, _caseId: string, _approval: ApprovalRow): Promise<void> {
@@ -234,6 +372,12 @@ export class MemoryCaseStore implements CaseStore {
         if (run.caseId === caseId) this.runs.delete(runId);
       }
     }
+    for (let i = this.consents.length - 1; i >= 0; i -= 1) {
+      const entry = this.consents[i]!;
+      const caseEntry = entry.caseId ? this.cases.get(entry.caseId) : undefined;
+      if (entry.userId === userId || (entry.caseId !== null && !caseEntry)) this.consents.splice(i, 1);
+    }
+    this.preferences.delete(userId);
     this.users.delete(userId);
     return { casesDeleted };
   }

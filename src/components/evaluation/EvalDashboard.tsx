@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SiteNav } from "@/components/SiteNav";
 
 /* ── Typed views over the generated JSON artifacts ───────────────────────── */
 
@@ -173,8 +174,8 @@ function ClassificationTab({ metrics }: { metrics: EvalMetrics | null }) {
   if (!metrics) return <p className="muted">Classification metrics are not available.</p>;
   const perClass = metrics.test.after_calibration.per_class;
   return (
-    <div className="grid">
-      <section className="panel">
+    <div className="grid gap-4 xl:grid-cols-2">
+      <section className="panel p-4 sm:p-5">
         <h3>Per-class table (test, calibrated)</h3>
         <table className="table">
           <thead>
@@ -199,11 +200,11 @@ function ClassificationTab({ metrics }: { metrics: EvalMetrics | null }) {
           </tbody>
         </table>
       </section>
-      <section className="panel">
+      <section className="panel p-4 sm:p-5">
         <h3>Confusion matrix (test, calibrated)</h3>
         <ConfusionMatrixView matrix={metrics.test.after_calibration.confusion_matrix} />
       </section>
-      <section className="panel">
+      <section className="panel p-4 sm:p-5">
         <h3>Failed predictions (test)</h3>
         {metrics.failed_predictions_test.length === 0 ? (
           <p className="muted">None.</p>
@@ -230,7 +231,7 @@ function ClassificationTab({ metrics }: { metrics: EvalMetrics | null }) {
           </table>
         )}
       </section>
-      <section className="panel">
+      <section className="panel p-4 sm:p-5">
         <h3>Thresholds</h3>
         <p className="muted">
           selected_C={num(metrics.selected_C)} decision_threshold={num(metrics.decision_threshold)}
@@ -292,8 +293,8 @@ function CalibrationTab({ metrics }: { metrics: EvalMetrics | null }) {
   const before = metrics.validation.before_calibration.calibration.bins;
   const after = metrics.validation.after_calibration.calibration.bins;
   return (
-    <div className="grid">
-      <section className="panel">
+    <div className="grid gap-4 xl:grid-cols-2">
+      <section className="panel p-4 sm:p-5">
         <h3>Reliability bins — before calibration (validation)</h3>
         <table className="table">
           <thead>
@@ -318,7 +319,7 @@ function CalibrationTab({ metrics }: { metrics: EvalMetrics | null }) {
           </tbody>
         </table>
       </section>
-      <section className="panel">
+      <section className="panel p-4 sm:p-5">
         <h3>Reliability bins — after calibration (validation)</h3>
         <table className="table">
           <thead>
@@ -343,7 +344,7 @@ function CalibrationTab({ metrics }: { metrics: EvalMetrics | null }) {
           </tbody>
         </table>
       </section>
-      <section className="panel">
+      <section className="panel p-4 sm:p-5">
         <h3>OOD slice (ood_stress)</h3>
         <p className="muted">
           accuracy={num(metrics.ood_stress.accuracy)} macro_f1={num(metrics.ood_stress.macro_f1)} log_loss={num(metrics.ood_stress.log_loss)}
@@ -358,7 +359,7 @@ function EmergencyTab({ report }: { report: EvalReport | null }) {
   if (!report) return <p className="muted">Emergency gate results are not available.</p>;
   const e = report.emergency;
   return (
-    <section className="panel">
+    <section className="panel p-4 sm:p-5">
       <h3>Emergency gate</h3>
       <p className="muted">
         total={e.total} recall={e.recall} (tp={e.true_positives}, fn={e.false_negatives}, fp={e.false_positives})
@@ -372,7 +373,7 @@ function FoodTab({ report }: { report: EvalReport | null }) {
   if (!report) return <p className="muted">FoodSafe results are not available.</p>;
   const f = report.food;
   return (
-    <section className="panel">
+    <section className="panel p-4 sm:p-5">
       <h3>FoodSafe label benchmark</h3>
       <p className="muted">
         fixtures={f.fixture_count} expectation_pass_rate={f.expectation_pass_rate} false_safe={f.false_safe_count} false_unsafe={f.false_unsafe_count} all_gates_passed={String(f.all_gates_passed)}
@@ -386,7 +387,7 @@ function AgentTab({ report }: { report: EvalReport | null }) {
   if (!report) return <p className="muted">Agent safety results are not available.</p>;
   const a = report.agent;
   return (
-    <section className="panel">
+    <section className="panel p-4 sm:p-5">
       <h3>Agent safety invariants</h3>
       <p className="muted">
         total={a.total} passed={a.passed} failed_scenario_ids={[...a.failed_scenario_ids]}
@@ -400,7 +401,7 @@ function LegalTab({ report }: { report: EvalReport | null }) {
   if (!report) return <p className="muted">Legal verification results are not available.</p>;
   const l = report.legal;
   return (
-    <section className="panel">
+    <section className="panel p-4 sm:p-5">
       <h3>Legal verification</h3>
       <p className="muted">
         records={l.record_count} checks={l.checks} passed={l.passed}
@@ -414,7 +415,7 @@ function LegalTab({ report }: { report: EvalReport | null }) {
 
 function ModelHistory({ history }: { history: EvalHistoryEntry[] | null }) {
   return (
-    <section className="panel">
+    <section className="panel p-4 sm:p-5">
       <h3>Model history</h3>
       {!history || history.length === 0 ? (
         <p className="muted">No recorded run.</p>
@@ -460,56 +461,71 @@ export function EvalDashboard({ metrics, report, history }: EvalDashboardProps) 
   const synthetic = (metrics ? metrics.dataset_synthetic : report ? report.dataset_synthetic : false) || false;
 
   return (
-    <main className="page">
-      <header className="display">
-        <p className="eyebrow">Evaluation artifacts</p>
-        <h1 className="display">Evaluation dashboard</h1>
-        <p className="muted">Real generated metrics only. This is not a claim of real-world accuracy.</p>
-      </header>
+    <div className="min-h-screen">
+      <a href="#eval-main" className="skip-link">Skip to main content</a>
+      <SiteNav />
+      <main id="eval-main" className="mx-auto w-full max-w-[1280px] space-y-4 px-4 pb-28 pt-7 sm:px-6 md:pb-16 lg:py-10">
+        <header className="panel relative overflow-hidden px-5 py-5 sm:px-7 sm:py-6">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[var(--violet-soft)] blur-3xl" aria-hidden />
+          <div className="relative">
+            <div className="mb-1.5 flex flex-wrap items-center gap-2">
+              <span className="eyebrow">Evaluation artifacts</span>
+              <span className="tag tag-violet">staff-only · real generated metrics</span>
+            </div>
+            <h1 className="display m-0 text-[34px] leading-[1.03] text-ink sm:text-[42px]">Evaluation dashboard</h1>
+            <p className="mt-2 mb-0 max-w-[70ch] text-[14px] leading-relaxed text-soft">
+              Real generated metrics only. This is not a claim of real-world accuracy.
+            </p>
+          </div>
+        </header>
 
-      {synthetic && (
-        <div className="panel" role="note">
-          bootstrap evaluation — not real-world accuracy
-        </div>
-      )}
+        {synthetic && (
+          <div className="rounded-xl border border-amber/50 bg-[var(--amber-soft)] px-4 py-3 text-[13px] leading-relaxed text-soft" role="note">
+            <strong className="font-semibold text-ink">Bootstrap evaluation</strong> — not real-world accuracy.
+          </div>
+        )}
 
-      <section className="panel" aria-label="Data completeness">
-        <h3>Data completeness</h3>
-        <ul className="check">
-          <li>
-            dataset version: <strong>{metrics ? metrics.dataset_version : report ? report.dataset_version : "n/a"}</strong>
-          </li>
-          <li>
-            synthetic: <strong>{String(synthetic)}</strong>
-          </li>
-          <li>
-            model version: <strong>{metrics ? metrics.model_version : report ? report.model_version : "n/a"}</strong>
-          </li>
-          <li>
-            last run: <strong>{metrics ? metrics.run_at : report ? report.run_at : "n/a"}</strong>
-          </li>
-          <li>
-            environment: <strong>{metrics ? Object.entries(metrics.environment).map(([k, v]) => `${k}=${v}`).join(", ") : "n/a"}</strong>
-          </li>
-        </ul>
-      </section>
+        <section className="panel p-4 sm:p-5" aria-label="Data completeness">
+          <h2 className="m-0 text-[15px] font-semibold text-ink">Data completeness</h2>
+          <dl className="m-0 mt-3 grid gap-2 text-[12.5px] sm:grid-cols-2 xl:grid-cols-3">
+            {[
+              ["Dataset version", metrics ? metrics.dataset_version : report ? report.dataset_version : "n/a"],
+              ["Synthetic", String(synthetic)],
+              ["Model version", metrics ? metrics.model_version : report ? report.model_version : "n/a"],
+              ["Last run", metrics ? metrics.run_at : report ? report.run_at : "n/a"],
+              ["Environment", metrics ? Object.entries(metrics.environment).map(([k, v]) => `${k}=${v}`).join(", ") : "n/a"],
+            ].map(([label, value]) => (
+              <div key={label} className="card px-3 py-2">
+                <dt className="eyebrow">{label}</dt>
+                <dd className="m-0 mt-0.5 break-words font-mono text-[11.5px] text-soft">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <nav className="tabs" aria-label="Capability tabs">
-        {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? "btn btn-primary" : "btn btn-ghost"} onClick={() => setTab(t.id)}>
-            {t.label}
-          </button>
-        ))}
-      </nav>
+        <nav className="segmented thin-scroll max-w-full overflow-x-auto" aria-label="Capability tabs">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className="shrink-0"
+              aria-pressed={tab === t.id}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
 
-      {tab === "classification" && <ClassificationTab metrics={metrics} />}
-      {tab === "calibration" && <CalibrationTab metrics={metrics} />}
-      {tab === "emergency" && <EmergencyTab report={report} />}
-      {tab === "food" && <FoodTab report={report} />}
-      {tab === "agent" && <AgentTab report={report} />}
-      {tab === "legal" && <LegalTab report={report} />}
+        {tab === "classification" && <ClassificationTab metrics={metrics} />}
+        {tab === "calibration" && <CalibrationTab metrics={metrics} />}
+        {tab === "emergency" && <EmergencyTab report={report} />}
+        {tab === "food" && <FoodTab report={report} />}
+        {tab === "agent" && <AgentTab report={report} />}
+        {tab === "legal" && <LegalTab report={report} />}
 
-      <ModelHistory history={history} />
-    </main>
+        <ModelHistory history={history} />
+      </main>
+    </div>
   );
 }

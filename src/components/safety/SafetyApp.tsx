@@ -545,7 +545,7 @@ export function SafetyApp() {
   const [discreet, setDiscreet] = useState(false);
 
   return (
-    <div className="min-h-screen bg-bg">
+    <div className="min-h-screen">
       <a href="#safety-main" className="skip-link">Skip to main content</a>
       <SiteNav emergencyHref="#emergency" />
       <div className={cn(discreet && "discreet")}>
@@ -584,7 +584,7 @@ export function SafetyApp() {
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
               <a
                 href={`tel:${EMERGENCY_NUMBERS.emergency}`}
-                className="btn btn-lg h-auto min-h-[68px] justify-start gap-3 border-red bg-bg/70 px-4 py-3 text-left hover:bg-bg"
+                className="btn btn-lg h-auto min-h-[68px] justify-start gap-3 whitespace-normal border-red bg-bg/70 px-4 py-3 text-left hover:bg-bg"
                 data-testid="call-112"
               >
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-red/50 bg-[var(--red-soft)] text-red" aria-hidden>
@@ -597,7 +597,7 @@ export function SafetyApp() {
               </a>
               <a
                 href={`tel:${EMERGENCY_NUMBERS.womenHelpline}`}
-                className="btn btn-lg h-auto min-h-[68px] justify-start gap-3 border-red bg-bg/70 px-4 py-3 text-left hover:bg-bg"
+                className="btn btn-lg h-auto min-h-[68px] justify-start gap-3 whitespace-normal border-red bg-bg/70 px-4 py-3 text-left hover:bg-bg"
                 data-testid="call-181"
               >
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-red/50 bg-[var(--red-soft)] text-red" aria-hidden>

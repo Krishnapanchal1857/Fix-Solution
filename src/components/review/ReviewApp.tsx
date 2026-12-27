@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   CheckCircle2,
   Info,
@@ -71,7 +71,7 @@ function ReviewCard({
       try {
         const res = await apiFetch<ReviewDecisionResponse>(`/api/review/items/${item.id}`, {
           method: "PATCH",
-          headers: { "x-reviewer-token": token },
+          headers: token ? { "x-reviewer-token": token } : {},
           body: JSON.stringify({
             decision,
             correctedLabel: decision === "correct" ? correctedLabel : item.predictedLabel,
@@ -231,9 +231,14 @@ function ReviewCard({
   );
 }
 
-export function ReviewApp() {
+/**
+ * Review queue. Staff accounts (reviewer/admin, authorised server-side) load
+ * the queue directly through their session cookie. The legacy
+ * `x-reviewer-token` unlock form stays available for token-only deployments.
+ */
+export function ReviewApp({ staff = false }: { staff?: boolean }) {
   const [token, setToken] = useState("");
-  const [authedToken, setAuthedToken] = useState<string | null>(null);
+  const [authedToken, setAuthedToken] = useState<string | null>(staff ? "" : null);
   const [items, setItems] = useState<ReviewItem[] | null>(null);
   const [guidance, setGuidance] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -245,21 +250,44 @@ export function ReviewApp() {
     setBusy(true);
     setError(null);
     try {
-      // The reviewer token is held in component memory only — never localStorage.
+      // A supplied legacy token stays in component memory only — never localStorage.
+      // With no token the staff account's HttpOnly session cookie authenticates the call.
       const res = await apiFetch<ReviewListResponse>("/api/review/items", {
-        headers: { "x-reviewer-token": suppliedToken },
+        headers: suppliedToken ? { "x-reviewer-token": suppliedToken } : {},
       });
       setAuthedToken(suppliedToken);
       setItems(res.items);
       setGuidance(res.guidance);
     } catch (e) {
       setItems(null);
-      setAuthedToken(null);
+      setAuthedToken(staff ? "" : null);
       setError(messageOf(e));
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [staff]);
+
+  useEffect(() => {
+    if (!staff) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await apiFetch<ReviewListResponse>("/api/review/items");
+        if (cancelled) return;
+        setAuthedToken("");
+        setItems(res.items);
+        setGuidance(res.guidance);
+      } catch (e) {
+        if (cancelled) return;
+        setItems(null);
+        setAuthedToken(null);
+        setError(messageOf(e));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [staff]);
 
   function unlock(e: React.FormEvent) {
     e.preventDefault();
@@ -293,12 +321,12 @@ export function ReviewApp() {
   });
 
   return (
-    <div className="min-h-screen bg-bg">
+    <div className="min-h-screen">
       <a href="#review-main" className="skip-link">Skip to main content</a>
       <SiteNav />
-      <main id="review-main" className="mx-auto w-full max-w-[1180px] px-4 py-7 sm:px-6 lg:py-10">
+      <main id="review-main" className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-7 sm:px-6 md:pb-16 lg:py-10">
         <div className="max-w-[76ch]">
-          <div className="eyebrow mb-2">Human review queue · separate token</div>
+          <div className="eyebrow mb-2">{staff ? "Human review queue · staff account" : "Human review queue · separate token"}</div>
           <h1 className="display m-0 text-[36px] leading-[1.02] text-ink sm:text-[48px]">
             Review uncertain model outputs.
           </h1>
@@ -309,7 +337,7 @@ export function ReviewApp() {
           </p>
         </div>
 
-        {!authedToken ? (
+        {authedToken === null ? (
           <section className="panel mt-6 max-w-[620px] p-5 sm:p-6" aria-labelledby="unlock-heading">
             <h2 id="unlock-heading" className="m-0 flex items-center gap-2 text-[16px] font-semibold text-ink">
               <Lock aria-hidden size={17} className="text-soft" /> Unlock the queue
@@ -354,11 +382,14 @@ export function ReviewApp() {
               >
                 <RefreshCw aria-hidden size={14} className={cn(busy && "animate-spin")} /> Refresh
               </button>
-              <button type="button" className="btn btn-sm btn-ghost" onClick={lock}>
-                <Lock aria-hidden size={14} /> Lock queue
-              </button>
+              {!staff && (
+                <button type="button" className="btn btn-sm btn-ghost" onClick={lock}>
+                  <Lock aria-hidden size={14} /> Lock queue
+                </button>
+              )}
               <span className="font-mono text-[11px] text-muted">
                 {items?.length ?? 0} item(s) · {pendingCount} pending
+                {staff ? " · signed in with a staff role" : ""}
               </span>
             </div>
 

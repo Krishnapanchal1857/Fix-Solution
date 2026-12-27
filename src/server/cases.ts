@@ -579,7 +579,7 @@ export class CaseService {
 
   async updateDisplayName(sid: string, displayName: string | null): Promise<void> {
     const cleaned = displayName?.trim() ? displayName.trim().slice(0, 60) : null;
-    await this.store.updateUser(sid, { displayName: cleaned });
+    await this.store.updateUser(sid, { name: cleaned ?? "Guest" });
   }
 
   /** Sweep helper used by tests: compute current summaries. */

@@ -1,17 +1,16 @@
 import type { NextRequest } from "next/server";
-import { requireAuth } from "@/server/auth";
+import { requireStaff } from "@/server/auth";
 import { handleRouteError, jsonOk } from "@/server/http";
-import { assertReviewer, listReview } from "@/server/review";
+import { listReview } from "@/server/review";
 
 export const dynamic = "force-dynamic";
 
-/** GET /api/review/items — reviewer-token gated list of uncertain model outputs. */
+/** GET /api/review/items — RBAC-gated list of uncertain model outputs (reviewer/admin role or operator token). */
 export async function GET(request: NextRequest) {
   try {
-    const ctx = await requireAuth(request);
-    assertReviewer(request, ctx.config);
-    const result = await listReview(ctx.store);
-    return jsonOk(result);
+    const staff = await requireStaff(request);
+    const result = await listReview(staff.store);
+    return jsonOk({ ...result, reviewer: { actorRef: staff.actorRef, role: staff.role } });
   } catch (error) {
     return handleRouteError(error);
   }

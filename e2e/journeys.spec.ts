@@ -1,4 +1,23 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+const STAFF_EMAIL = "admin@fixsolution.local";
+const STAFF_PASSWORD = "Correct-Horse-9";
+
+/** Signs the browser context in as the allowlisted admin (registers once if missing). */
+async function signInStaff(page: Page) {
+  const origin = "http://localhost:3000";
+  let res = await page.request.post("/api/auth/sign-up/email", {
+    headers: { origin },
+    data: { name: "Admin", email: STAFF_EMAIL, password: STAFF_PASSWORD },
+  });
+  if (!res.ok()) {
+    res = await page.request.post("/api/auth/sign-in/email", {
+      headers: { origin },
+      data: { email: STAFF_EMAIL, password: STAFF_PASSWORD },
+    });
+  }
+  expect(res.ok(), `staff sign-in failed: ${res.status()} ${await res.text()}`).toBeTruthy();
+}
 
 test("civic intake pauses for approval, then shows a labelled handoff", async ({ page }) => {
   await page.goto("/workspace");
@@ -11,11 +30,16 @@ test("civic intake pauses for approval, then shows a labelled handoff", async ({
 
   await expect(page.getByTestId("approve-handoff")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/FixSolution never submits a complaint/i)).toBeVisible();
+  // The live canvas is derived from recorded events only and shows the approval gate waiting on the user.
+  await expect(page.getByTestId("investigation-canvas")).toBeVisible();
+  await expect(page.getByTestId("canvas-stage-approval")).toHaveAttribute("data-tone", "waiting");
+
   await page.getByTestId("approve-handoff").click();
 
   await expect(page.getByTestId("official-channel-link")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId("outcome-card")).toBeVisible();
   await expect(page.getByText(/FixSolution does not fill or submit official forms/i)).toBeVisible();
+  await expect(page.getByTestId("canvas-stage-approval")).toHaveAttribute("data-tone", "done");
 });
 
 test("emergency wording triggers the deterministic emergency path before AI", async ({ page }) => {
@@ -32,6 +56,8 @@ test("emergency wording triggers the deterministic emergency path before AI", as
   await expect(
     page.getByRole("region", { name: "Mission timeline panel" }).locator("p", { hasText: /No planner was called and no AI analysis was run/i }),
   ).toBeVisible();
+  // Canvas urgency gate is flagged as an emergency exit.
+  await expect(page.getByTestId("canvas-stage-urgency")).toHaveAttribute("data-tone", "emergency");
 });
 
 test("demo scenario streams events and keeps the simulation banner", async ({ page }) => {
@@ -41,8 +67,11 @@ test("demo scenario streams events and keeps the simulation banner", async ({ pa
   await expect(page.getByText(/pothole/i).first()).toBeVisible({ timeout: 20_000 });
 });
 
-test("evaluation dashboard capability tabs render real benchmark details", async ({ page }) => {
+test("evaluation dashboard capability tabs render real benchmark details for staff", async ({ page }) => {
+  await signInStaff(page);
   await page.goto("/evaluation");
+  await expect(page.getByRole("heading", { name: "Evaluation dashboard" })).toBeVisible();
+  await expect(page.getByText(/bootstrap evaluation — not real-world accuracy/i)).toBeVisible();
   for (const [tab, text] of [
     ["Emergency gate", "Emergency gate"],
     ["FoodSafe", "FoodSafe label benchmark"],
@@ -55,6 +84,15 @@ test("evaluation dashboard capability tabs render real benchmark details", async
   }
   await expect(page.getByRole("heading", { name: "Model history" })).toBeVisible();
   await expect(page.getByText(/drift/i).first()).toBeVisible();
+});
+
+test("review queue opens for a signed-in staff account without a token", async ({ page }) => {
+  await signInStaff(page);
+  await page.goto("/review");
+  await expect(page.getByRole("heading", { name: "Review uncertain model outputs." })).toBeVisible();
+  await expect(page.getByText("Human review queue · staff account")).toBeVisible();
+  await expect(page.getByLabel("Reviewer token")).toHaveCount(0);
+  await expect(page.getByText(/signed in with a staff role/i)).toBeVisible();
 });
 
 test("safety trip timer and simulated check-in stay on this device", async ({ page }) => {

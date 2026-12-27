@@ -1,27 +1,142 @@
-// FixSolution PostgreSQL schema.
-// The full versioned CaseState document lives in Case.state (JSONB); indexed columns
-// duplicate only what is needed for ownership, listing, retention and review queries.
+// FixSolution PostgreSQL schema (Prisma 6).
+// Works with Neon: DATABASE_URL is the pooled connection used by the app,
+// DIRECT_URL is the direct connection Prisma Migrate uses.
+// The full versioned CaseState document lives in Case.state (JSONB); indexed
+// columns duplicate only what is needed for ownership, listing and queries.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
+// ── Authentication (Better Auth core schema + FixSolution profile fields) ───
+
 model User {
-  id              String    @id @default(cuid())
-  displayName     String?
-  phoneHash       String?   @unique
-  phoneMasked     String?
-  phoneVerifiedAt DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  deletedAt       DateTime?
-  cases           Case[]
+  id               String    @id
+  name             String
+  email            String    @unique
+  emailVerified    Boolean   @default(false)
+  image            String?
+  role             String    @default("user") // user | reviewer | admin
+  preferredLanguage String   @default("en")
+  phoneHash        String?
+  phoneMasked      String?
+  phoneVerifiedAt  DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
+
+  sessions          Session[]
+  accounts          Account[]
+  preferences       UserPreferences?
+  notifications     UserNotificationSettings[]
+  consentRecords    ConsentRecord[]
+  cases             Case[]
+
+  @@index([role])
+  @@index([createdAt])
 }
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@unique([providerId, accountId])
+}
+
+// Renamed table for the verification token store requested by the product spec.
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("VerificationToken")
+  @@index([identifier])
+  @@index([expiresAt])
+}
+
+// ── Profile preferences, notifications and consent history ──────────────────
+
+model UserPreferences {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shareLocation         Boolean  @default(false)
+  dataSharing           Boolean  @default(false)
+  researchModelImprovement Boolean @default(false)
+  evidenceRetentionDays Int      @default(30)
+  theme                 String   @default("dark")
+  updatedAt             DateTime @updatedAt
+  createdAt             DateTime @default(now())
+}
+
+model UserNotificationSettings {
+  id                  String   @id @default(cuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailUpdates        Boolean  @default(true)
+  followUpReminders   Boolean  @default(true)
+  productUpdates      Boolean  @default(false)
+  updatedAt           DateTime @updatedAt
+  createdAt           DateTime @default(now())
+
+  @@unique([userId])
+}
+
+// One row per consent decision (history is append-only). Case-level consent
+// rows keep their legacy shape with caseId set and userId null.
+model ConsentRecord {
+  id            String   @id @default(cuid())
+  caseId        String?
+  case          Case?    @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose       String
+  granted       Boolean
+  noticeVersion String
+  recordedAt    DateTime @default(now())
+
+  @@index([caseId, purpose])
+  @@index([userId, purpose, recordedAt])
+}
+
+// ── Investigations ──────────────────────────────────────────────────────────
 
 model Case {
   id        String    @id @default(cuid())
@@ -45,6 +160,7 @@ model Case {
   consents  ConsentRecord[]
 
   @@index([ownerId, deletedAt])
+  @@index([ownerId, updatedAt])
   @@index([status])
   @@index([domain])
 }
@@ -86,18 +202,18 @@ model Evidence {
 }
 
 model AgentRun {
-  id          String    @id @default(cuid())
-  caseId      String
-  case        Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  planner     String
-  model       String?
-  status      String
-  stepCount   Int       @default(0)
-  plannerCalls Int      @default(0)
-  toolCalls   Int       @default(0)
-  startedAt   DateTime  @default(now())
-  finishedAt  DateTime?
-  errorCode   String?
+  id           String    @id @default(cuid())
+  caseId       String
+  case         Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  planner      String
+  model        String?
+  status       String
+  stepCount    Int       @default(0)
+  plannerCalls Int       @default(0)
+  toolCalls    Int       @default(0)
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  errorCode    String?
 
   @@index([caseId, startedAt])
 }
@@ -114,18 +230,6 @@ model Approval {
   createdAt   DateTime  @default(now())
 
   @@index([caseId, createdAt])
-}
-
-model ConsentRecord {
-  id            String   @id @default(cuid())
-  caseId        String
-  case          Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  purpose       String
-  granted       Boolean
-  noticeVersion String
-  recordedAt    DateTime @default(now())
-
-  @@index([caseId, purpose])
 }
 
 model AuditEvent {
@@ -159,13 +263,13 @@ model ReviewItem {
 }
 
 model ModelEvaluation {
-  id              String   @id @default(cuid())
-  modelName       String
-  modelVersion    String
-  datasetVersion  String
+  id               String   @id @default(cuid())
+  modelName        String
+  modelVersion     String
+  datasetVersion   String
   datasetSynthetic Boolean
-  metrics         Json
-  createdAt       DateTime @default(now())
+  metrics          Json
+  createdAt        DateTime @default(now())
 
   @@index([modelName, createdAt])
 }

@@ -37,6 +37,7 @@ export function IntakeSheet({
   stage,
   error,
   defaultDisplayName,
+  signedIn = false,
   onClearError,
   onCreate,
 }: {
@@ -44,6 +45,7 @@ export function IntakeSheet({
   stage: string | null;
   error: string | null;
   defaultDisplayName?: string | null;
+  signedIn?: boolean;
   onClearError?: () => void;
   onCreate: (submission: IntakeSubmission) => void;
 }) {
@@ -128,7 +130,7 @@ export function IntakeSheet({
   return (
     <section className="panel overflow-hidden" aria-labelledby="intake-heading">
       <div className="border-b border-line bg-bg-elev px-5 py-5 sm:px-7 sm:py-6">
-        <div className="eyebrow mb-1.5">New investigation · guest session</div>
+        <div className="eyebrow mb-1.5">New investigation · {signedIn ? "your account" : "guest session"}</div>
         <h1 id="intake-heading" className="display m-0 max-w-[22ch] text-[34px] leading-[1.03] text-ink sm:text-[46px]">
           What went wrong?
         </h1>
@@ -423,7 +425,9 @@ export function IntakeSheet({
           )}
         </div>
         <p className="m-0 text-[12px] leading-relaxed text-muted">
-          No sign-in. No Aadhaar or identity documents. Cases belong to this browser’s signed guest session and can be deleted at any time.
+          {signedIn
+            ? "Saved to your account. Cases belong to this account only and can be exported or deleted at any time. No Aadhaar or identity documents are ever requested."
+            : "No sign-in. No Aadhaar or identity documents. Cases belong to this browser’s signed guest session and can be deleted at any time."}
         </p>
       </form>
     </section>

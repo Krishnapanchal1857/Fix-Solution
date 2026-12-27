@@ -83,6 +83,46 @@ export const updateDisplayNameSchema = z.object({
   displayName: z.string().trim().max(60).nullable(),
 });
 
+/* ── 2.0 profile, privacy and account inputs ─────────────────────────────── */
+
+export const CONSENT_PURPOSES = [
+  "location_sharing",
+  "data_sharing",
+  "research_model_improvement",
+  "email_updates",
+] as const;
+
+export const profilePatchSchema = z
+  .object({
+    theme: z.enum(["dark", "light"]).optional(),
+    language: languageSchema.optional(),
+    shareLocation: z.boolean().optional(),
+    dataSharing: z.boolean().optional(),
+    researchModelImprovement: z.boolean().optional(),
+    evidenceRetentionDays: z.number().int().min(1).max(3650).optional(),
+    notifications: z
+      .object({
+        emailUpdates: z.boolean().optional(),
+        followUpReminders: z.boolean().optional(),
+        productUpdates: z.boolean().optional(),
+      })
+      .optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, { message: "Provide at least one setting to update." });
+export type ProfilePatchInput = z.infer<typeof profilePatchSchema>;
+
+export const avatarInputSchema = z.object({
+  /** A re-encoded avatar data URL (<= 200 KB) or null to remove the photo. */
+  image: z.string().max(400_000).nullable(),
+});
+export type AvatarInput = z.infer<typeof avatarInputSchema>;
+
+export const accountDeleteSchema = z.object({
+  confirm: z.literal("DELETE"),
+  password: z.string().min(1).max(128).optional(),
+});
+export type AccountDeleteInput = z.infer<typeof accountDeleteSchema>;
+
 /* ── Case state parts ────────────────────────────────────────────────────── */
 
 export const classificationSchema = z.object({
